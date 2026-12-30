@@ -1,0 +1,69 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { AREAS, CAFES, POSTS } = require("../js/data.js");
+const C = require("../js/core.js");
+
+const now = new Date(2026, 11, 30, 11, 15); // a Wednesday
+const base = { origin: AREAS.college, budget: 800, now };
+
+test("deep work and a date rank cafes differently", () => {
+  const top = (purpose) => C.search(CAFES, { ...base, purpose }).results.slice(0, 5).map((r) => r.cafe.id);
+  assert.notDeepEqual(top("work"), top("date"));
+});
+
+test("no result costs more than the budget, and the hidden count is right", () => {
+  for (const budget of [50, 150, 300, 500]) {
+    const r = C.search(CAFES, { ...base, purpose: "date", budget });
+    assert.ok(r.results.every((x) => x.cost.total <= budget));
+    assert.equal(r.results.length + r.hidden, CAFES.length);
+  }
+});
+
+test("the lowest budget offered does give a result", () => {
+  const none = C.search(CAFES, { ...base, purpose: "work", budget: 50 });
+  assert.equal(none.results.length, 0);
+  assert.ok(C.search(CAFES, { ...base, purpose: "work", budget: none.lowest }).results.length > 0);
+});
+
+test("minimum spend is used when it is higher than the order", () => {
+  const cafe = { minSpend: 500, menu: [{ category: "Drinks", price: 100, available: true }] };
+  assert.equal(C.visitCost(cafe, "quick").total, 500);
+  assert.equal(C.visitCost({ minSpend: 0, menu: [] }, "quick"), null);
+});
+
+test("an unknown fact never raises a score", () => {
+  const facts = { quiet: 5, wifi: null, plugs: 5, stay: 5 };
+  const unknown = C.scoreCafe({ facts }, "work");
+  assert.ok(unknown.score < C.scoreCafe({ facts: { ...facts, wifi: 1 } }, "work").score);
+  assert.deepEqual(unknown.unknown, ["Wi-Fi"]);
+});
+
+test("group results put the shortest longest trip first", () => {
+  const people = [{ from: AREAS.lake, mode: "transit" }, { from: AREAS.hill, mode: "drive" }, { from: AREAS.station, mode: "walk" }];
+  const { results } = C.meet(CAFES, people, { ...base, purpose: "friends" });
+  for (let i = 1; i < results.length; i++) assert.ok(results[i - 1].longest <= results[i].longest);
+});
+
+test("finished and expired posts are not shown", () => {
+  const post = { days: [3], start: "09:00", end: "11:00" };
+  assert.equal(C.occurrences(post, now).length, 0);
+  assert.equal(C.occurrences({ ...post, end: "12:00" }, now)[0].on, true);
+  assert.equal(C.occurrences({ days: [5], start: "09:00", end: "11:00", until: "2026-12-31" }, now).length, 0);
+});
+
+test("weekend and type filters hold", () => {
+  const posts = C.datePosts(POSTS, now);
+  const list = C.whatsOn(posts, CAFES, { origin: AREAS.market, when: "weekend", type: "offer", now });
+  assert.ok(list.length && list.every((o) => o.post.type === "offer" && [0, 6].includes(o.start.getDay())));
+});
+
+test("opening hours can run past midnight", () => {
+  const late = { open: "18:00", close: "02:00" };
+  assert.equal(C.isOpen(late, new Date(2026, 0, 1, 1, 0)), true);
+  assert.equal(C.isOpen(late, new Date(2026, 0, 1, 12, 0)), false);
+});
+
+test("duplicate names are caught", () => {
+  assert.ok(C.sameName("the loud kettle", "The Loud  Kettle!"));
+  assert.ok(!C.sameName("Slow Tuesday", "Slow Monday"));
+});

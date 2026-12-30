@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cafe finder</title>
+  <meta name="description" content="Find a cafe that fits your plan, your budget and your friends.">
+  <meta name="theme-color" content="#2B1230">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232B1230'/%3E%3Cpath d='M7 10h15l-2 13H9z' fill='%23F5A800'/%3E%3Cpath d='M21 12q6 0 4 5q-1 2-5 2' fill='none' stroke='%23F5A800' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <a class="brand" href="#/">Cafe finder</a>
+    <nav aria-label="Main">
+      <a href="#/" data-nav="find">Find</a>
+      <a href="#/whats-on" data-nav="whats-on">What's on</a>
+      <a href="#/meet" data-nav="meet">Meet up</a>
+      <a href="#/postcards" data-nav="postcards">Postcards</a>
+    </nav>
+    <a class="for-cafes" href="#/join" data-nav="join">Register your cafe</a>
+  </header>
+  <main id="main" tabindex="-1"><noscript>This site needs JavaScript to search for cafes.</noscript></main>
+  <footer>
+    <p>The cafes, prices and events on this site are made-up samples, set in a made-up town.</p>
+    <p><a href="#/dashboard">Cafe owner dashboard</a></p>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/scenes.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/visitor.js"></script>
+  <script src="js/owner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
