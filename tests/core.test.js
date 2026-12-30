@@ -100,3 +100,9 @@ test("a cafe's rating is the average of its own reviews", () => {
   assert.deepEqual(C.ratingOf(reviews, "a"), { count: 2, average: 3.5 });
   assert.deepEqual(C.ratingOf(reviews, "c"), { count: 0, average: null });
 });
+
+test("the mood filter keeps only cafes with that mood", () => {
+  const quiet = C.search(CAFES, { ...base, purpose: "work", mood: "quiet" }).results;
+  assert.ok(quiet.length > 0 && quiet.length < CAFES.length);
+  assert.ok(quiet.every((r) => r.cafe.moods.includes("quiet")));
+});

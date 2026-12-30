@@ -1,23 +1,16 @@
 /* The opening page and the map search. */
 (function (root) {
-  const D = root.CafeData, C = root.CafeCore, S = root.CafeStore, U = root.CafeUI, Pages = root.CafePages, Scenes = root.CafeScenes;
+  const D = root.CafeData, C = root.CafeCore, S = root.CafeStore, U = root.CafeUI, Pages = root.CafePages;
   const { esc, money, options, areaOptions, picture, redraw, query, km, openText, postRow } = U, { SETTINGS, AREAS } = D;
 
   function home(main) {
-    const now = new Date(), cafes = S.cafes(), origin = AREAS[query.area];
-    const on = C.whatsOn(S.posts(now), cafes, { origin, now }).filter((o) => !o.post.cancelled).slice(0, 5);
-    main.innerHTML = `<section class="hero"><div class="hero-art">${Scenes.banner(["#d96076", "#80002a", "#b32b48", "#fff3c6", "#fcffe3"])}</div>
-        <div class="hero-text"><p>Tell it your plan, your budget and who's coming.<br>It finds the cafe.</p><a class="button butter" href="#/find">Open the map</a></div>
-        <h1 aria-label="Cafe finder"><svg viewBox="0 0 1000 190" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">CAFE FINDER</text></svg></h1></section>
-      <section class="wide on-peach"><h2>What are you going out for?</h2><ul class="plans">${Object.entries(C.PURPOSES).map(([k, p]) => {
-        const best = C.search(cafes, { purpose: k, origin, budget: SETTINGS.budget.max, now }).results[0];
-        return `<li><a href="#/find?plan=${k}"><strong>${esc(p.name)}</strong>${best ? `<span>${esc(best.cafe.name)}, ${esc(AREAS[best.cafe.area].name)}</span><span>${best.cost ? `about ${money(best.cost.total)}` : ""}</span>` : ""}</a></li>`;
-      }).join("")}</ul></section>
-      <section class="on-rose wide quote"><p>Two friends across town from each other should both have an easy trip.</p><a class="button" href="#/meet">Meet in the middle</a></section>
+    const now = new Date(), origin = AREAS[query.area];
+    const on = C.whatsOn(S.posts(now), S.cafes(), { origin, now }).filter((o) => !o.post.cancelled).slice(0, 4);
+    main.innerHTML = `<h1 class="visually-hidden">Cafe finder</h1><div id="pour"></div>
+      <section class="wide on-rose meet-band"><h2>Meeting friends?</h2><p>Add where everyone starts and find the cafe that is fairest for all of you.</p><p><a class="button" href="#/meet">Find a fair cafe</a></p></section>
       <section class="wide on-cream"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
-      <section class="dark strip-band"><div class="section-head"><h2>Postcards</h2><a href="#/postcards">Browse by mood</a></div>
-      <div class="strip" tabindex="0" role="region" aria-label="Cafe postcards">${cafes.slice(0, 8).map((c) => `<a class="postcard" href="#/postcards/${esc(c.id)}"><span class="art">${picture(c)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(U.list(c.moods))}</span></span></a>`).join("")}</div></section>
       <section class="dark on-crimson wide owners"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;
+    root.CafePour(document.getElementById("pour"));
   }
 
   /* ---------- map search ---------- */
@@ -26,11 +19,12 @@
 
   function find(main, _, params) {
     if (C.PURPOSES[params.get("plan")]) query.purpose = params.get("plan");
+    if (D.MOODS.includes(params.get("mood"))) query.mood = params.get("mood");
     main.innerHTML = `<h1 class="visually-hidden">Find a cafe</h1><form class="searchbar" id="ask" role="search">
         <div class="search-field"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg><input type="text" id="text" name="text" list="ideas" autocomplete="off" aria-label="Search by cafe, area, mood or menu item" placeholder="Try kulfi, quiet or Lakeside" value="${esc(view.text)}"><datalist id="ideas">${[...Object.values(AREAS).map((a) => a.name), ...S.cafes().map((c) => c.name), ...D.MOODS].map((x) => `<option value="${esc(x)}">`).join("")}</datalist>
           <button type="button" class="clear" id="clear" aria-label="Clear search"${view.text ? "" : " hidden"}>×</button><button class="button">Search</button></div>
         <select name="purpose" aria-label="Plan">${options(Object.entries(C.PURPOSES).map(([k, p]) => [k, p.name]), query.purpose)}</select>
-        <select name="within" aria-label="Distance">${options([[0, "Any distance"], [1, "Within 1 km"], [2, "Within 2 km"], [4, "Within 4 km"]], query.within)}</select>
+        <select name="mood" aria-label="Mood">${options([["", "Any mood"], ...D.MOODS.map((m) => [m, m[0].toUpperCase() + m.slice(1)])], query.mood)}</select>
         <select name="diet" aria-label="Food">${options([["", "Any food"], ["eggless", "Vegetarian, no egg"], ["vegetarian", "Vegetarian, egg is fine"], ["vegan", "Vegan"]], query.diet)}</select></form>
       <div class="finder"><section class="panel"><div class="tabs" role="tablist"><button type="button" role="tab" id="tab-cafes" aria-controls="results"></button><button type="button" role="tab" id="tab-today" aria-controls="results"></button></div>
         <div class="under"><label>Near <select name="area" id="area">${areaOptions(query.area)}</select></label><label class="check"><input type="checkbox" id="open"${query.openNow ? " checked" : ""}> Open now</label>
@@ -42,7 +36,7 @@
       const now = new Date(), origin = AREAS[query.area];
       const pool = S.cafes().filter((c) => C.matchesText(c, view.text, AREAS[c.area].name));
       const { results, hidden, lowest } = C.search(pool, { ...query, origin, now });
-      const today = C.whatsOn(S.posts(now), pool, { origin, when: "today", within: query.within, now }).filter((o) => !o.post.cancelled);
+      const today = C.whatsOn(S.posts(now), pool, { origin, when: "today", now }).filter((o) => !o.post.cancelled);
       const first = new Map([...today].reverse().map((o) => [o.cafe.id, o])), quietPlan = C.PURPOSES[query.purpose].weights.quiet >= 3;
       if (results.some((r) => r.cafe.mine) && !counted.has(query.purpose)) { counted.add(query.purpose); S.count("shown", query.purpose); }
       const cafesTab = view.tab === "cafes";
@@ -64,7 +58,7 @@
       }).join("");
       redraw($("results"), cafesTab
         ? (results.length ? `<ol class="finds">${list}</ol>${hidden ? `<p class="note pad">${hidden} more ${hidden === 1 ? "costs" : "cost"} over ${money(query.budget)}.</p>` : ""}`
-          : `<div class="pad"><h2>No cafe fits yet</h2><p>${lowest ? `The nearest match costs about ${money(lowest)} each.` : view.text ? `Nothing matches "${esc(view.text)}" with these filters. Clear the search or try a menu item.` : "Try a longer distance, or remove a filter."}</p>${lowest ? `<button class="button" id="raise" type="button">Raise my budget to ${money(raise)}</button>` : ""}</div>`)
+          : `<div class="pad"><h2>No cafe fits yet</h2><p>${lowest ? `The nearest match costs about ${money(lowest)} each.` : view.text ? `Nothing matches "${esc(view.text)}" with these filters. Clear the search or try a menu item.` : "Try any mood, or remove a filter."}</p>${lowest ? `<button class="button" id="raise" type="button">Raise my budget to ${money(raise)}</button>` : ""}</div>`)
         : today.length ? `<ul class="posts pad">${today.map((o) => postRow(o, true)).join("")}</ul>` : `<div class="pad"><h2>Nothing more on today</h2><p><a href="#/whats-on">See the rest of the week</a></p></div>`);
       const route = results.find((r) => r.cafe.id === view.route)?.cafe;
       root.CafeMap($("map"), (cafesTab ? results.map((r) => ({ cafe: r.cafe, strong: r.cafe.id === view.route })) : [...first.values()].map((o) => ({ cafe: o.cafe }))).reverse(), { origin, route });
@@ -76,7 +70,7 @@
       update();
     };
     $("ask").addEventListener("submit", (e) => { e.preventDefault(); useText(); });
-    $("ask").addEventListener("change", (e) => { const t = e.target; if (t.name === "text") return useText(); query[t.name] = t.name === "within" ? Number(t.value) : t.value; update(); });
+    $("ask").addEventListener("change", (e) => { const t = e.target; if (t.name === "text") return useText(); query[t.name] = t.value; update(); });
     $("clear").addEventListener("click", () => { $("text").value = view.text = ""; update(); $("text").focus(); });
     $("area").addEventListener("change", (e) => { query.area = e.target.value; update(); });
     $("open").addEventListener("change", (e) => { query.openNow = e.target.checked; update(); });

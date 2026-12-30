@@ -1,4 +1,4 @@
-/* Draws each cafe's postcard picture from its scene name and five colours: wall, dark, accent, light, mid. */
+/* Draws each cafe's picture from its scene name and five colours: wall, dark, accent, light, mid. */
 (function (root) {
   const cup = (x, y, c, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-22-30h44l-5 30h-34z" fill="${c}"/><path d="M20-24q18 0 12 12q-4 7-15 6" fill="none" stroke="${c}" stroke-width="5"/><path d="M-34 0h68l-8 7h-52z" fill="${c}"/></g>`;
   const table = (x, y, w, c) => `<path d="M${x - w / 2} ${y}h${w}v10h-${w}z" fill="${c}"/><path d="M${x - 5} ${y + 10}h10v80h-10zM${x - 36} ${y + 86}h72v8h-72z" fill="${c}"/>`;

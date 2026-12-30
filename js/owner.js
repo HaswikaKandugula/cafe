@@ -19,7 +19,7 @@
     if (step === "menu") return menu(main);
     if (step === "preview") return preview(main);
     main.innerHTML = `<div class="join"><div><h1>Get found by people whose plans fit your cafe</h1>
-        <p class="lead">Add your cafe and its menu. You can then appear in searches, group plans and postcards, and post your own events and offers.</p>
+        <p class="lead">Add your cafe and its menu. You can then appear in searches and group plans, and post your own events and offers.</p>
         <p><a class="button" href="#/${r ? (r.status === "draft" ? "join/details" : "dashboard") : "join/details"}">${r ? (r.status === "draft" ? "Continue your registration" : "Go to your dashboard") : "Register your cafe"}</a></p></div>
       <div><h2>What you'll need</h2><ul class="ticks"><li>Address, opening hours and a phone number</li><li>Your menu, typed in or as a photo or PDF</li><li>One photo, or use one of our drawings</li></ul>
         <p>Registering makes your cafe eligible to appear. Cafes are still ordered by how well they fit each visitor's plan.</p>
@@ -59,7 +59,7 @@
         <p class="group-label" id="mood-label">Choose up to three mood words</p><div class="mood-pick" role="group" aria-labelledby="mood-label" id="mood-words">${D.MOODS.map((m) => `<button type="button" data-mood="${m}" aria-pressed="${f.moods.includes(m)}">${m}</button>`).join("")}</div>
         ${field("When is it at its best?", `<input name="best" required maxlength="90" placeholder="Best on a rainy afternoon, by the window." value="${esc(f.best)}">`)}
         ${field("House rules", `<textarea name="rules" rows="3" maxlength="300" placeholder="Laptops are welcome until 6 pm">${esc(f.rules || "")}</textarea>`, "Optional. One rule on each line, up to five")}</fieldset>
-      <fieldset><legend>Postcard picture</legend><div class="picture-pick"><div class="cafe-pic" id="pic"></div><div>
+      <fieldset><legend>Cafe picture</legend><div class="picture-pick"><div class="cafe-pic" id="pic"></div><div>
         ${field("Drawing", `<select name="scene">${options([["window", "Window seat"], ["books", "Bookshelves"], ["counter", "Counter"], ["street", "Street front"], ["garden", "Garden"], ["rooftop", "Rooftop"]], f.scene)}</select>`)}
         ${field("Colours", `<select name="scheme">${options(Object.entries(S.SCHEMES).map(([k, s]) => [k, s.name]), f.scheme)}</select>`)}
         ${field("Or use your own photo", `<input type="file" id="photo" accept="image/*">`)}<button type="button" class="quiet" id="no-photo">Remove photo</button></div></div></fieldset>
@@ -126,7 +126,7 @@
   function preview(main) {
     const r = reg(), f = r.details, problems = [...detailProblems(f), ...menuProblems(r)], items = filled(r);
     main.innerHTML = `<h1>Preview and submit</h1>${steps("preview")}<div id="errors" role="alert">${problems.length ? `<div class="notice bad"><p>Still missing:</p><ul>${problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}</div>
-      <div class="cafe-head"><div class="cafe-pic">${U.picture({ scene: f.scene, colors: S.SCHEMES[f.scheme].colors, photo: f.photo }, "Your postcard picture")}</div><div><h2 class="as-title">${esc(f.name || "Your cafe")}</h2><p class="lead">${esc(f.best)}</p><p class="moods">${f.moods.map((m) => `<span>${esc(m)}</span>`).join("")}</p>
+      <div class="cafe-head"><div class="cafe-pic">${U.picture({ scene: f.scene, colors: S.SCHEMES[f.scheme].colors, photo: f.photo }, "Your cafe picture")}</div><div><h2 class="as-title">${esc(f.name || "Your cafe")}</h2><p class="lead">${esc(f.best)}</p><p class="moods">${f.moods.map((m) => `<span>${esc(m)}</span>`).join("")}</p>
         <dl class="plain"><div><dt>Where</dt><dd>${esc(f.address)}, ${esc(D.AREAS[f.area].name)}</dd></div><div><dt>Hours</dt><dd>${f.open && f.close ? esc(U.hours(f)) : ""}</dd></div><div><dt>Phone</dt><dd>${esc(f.phone)}</dd></div></dl></div></div>
       <h2>Menu</h2>${items.length ? `<ul class="menu">${items.map((i) => `<li><span>${esc(i.name)}</span><span>${money(i.price || 0)}</span></li>`).join("")}</ul>` : ""}${r.menuFile ? `<p>Uploaded: ${esc(r.menuFile)}</p>` : ""}
       <p><button class="button" id="submit"${problems.length ? " disabled" : ""}>Submit for review</button> <a class="button second" href="#/join/details">Edit details</a></p>`;

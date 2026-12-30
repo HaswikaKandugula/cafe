@@ -19,7 +19,7 @@
   // Redraws part of a page without losing the keyboard position.
   const redraw = (el, html) => { const id = el.contains(document.activeElement) && document.activeElement.id; el.innerHTML = html; if (id) document.getElementById(id)?.focus(); };
 
-  const query = { purpose: "work", area: "college", budget: SETTINGS.budget.start, diet: "", openNow: false, within: 0 };
+  const query = { purpose: "work", area: "college", budget: SETTINGS.budget.start, mood: "", diet: "", openNow: false };
 
   /* ---------- one cafe ---------- */
   const postRow = (o, withCafe) => {
@@ -40,11 +40,10 @@
     const kinds = ["Drinks", "Snacks", "Meals", "Desserts"].filter((k) => c.menu.some((i) => i.category === k));
     main.innerHTML = `<article class="cafe"><div class="cafe-head"><div class="cafe-pic">${picture(c, `${c.name}: ${list(c.moods)}`)}</div>
         <div><h1>${esc(c.name)}</h1><p class="lead">${esc(c.best)}</p><p>${root.CafeProfile.ratingText(c.id)}</p>
-        <p class="chips">${c.moods.map((m) => `<a class="chip" href="#/postcards?mood=${esc(m)}">${esc(m)}</a>`).join("")}</p>
+        <p class="chips">${c.moods.map((m) => `<a class="chip" href="#/find?mood=${encodeURIComponent(m)}">${esc(m)}</a>`).join("")}</p>
         <dl class="plain"><div><dt>Where</dt><dd>${esc(c.address ? `${c.address}, ` : "")}${esc(AREAS[c.area].name)}</dd></div><div><dt>Hours</dt><dd>${esc(hours(c))}. ${esc(openText(c, now))}.</dd></div></dl>
-        <p class="actions">${root.CafeProfile.heart(c, true)} <a class="button" href="#/postcards/${esc(c.id)}">Send a postcard</a>${c.facts.quiet ? ` <button type="button" class="button second" id="listen" aria-pressed="false">Hear how loud it is</button>` : ""}</p>
-        <p class="note" id="listen-note" hidden>A made-up murmur set to this cafe's noise rating, not a recording.</p></div></div>
-      <section><div class="section-head"><h2>On the menu</h2><button type="button" class="quiet" id="print">Print the menu</button></div>
+        <p class="actions">${root.CafeProfile.heart(c, true)}</p></div></div>
+      <section><h2>On the menu</h2>
         ${c.menu.length ? `<div class="pills" role="group" aria-label="Menu sections" id="kinds"></div><div class="table-wrap"><table class="menu"><thead><tr><th>Item</th><th>Section</th><th>Suits</th><th class="num">Price</th></tr></thead><tbody id="menu-rows"></tbody></table></div><p class="note">Prices last updated ${esc(checked)}.</p>` : "<p>This cafe's menu is being typed up.</p>"}</section>
       <div class="cafe-body"><section class="cost dark"><h2>What a visit costs</h2>${cost ? `<p class="price">${money(cost.total)}</p><p>A typical visit to ${esc(C.PURPOSES[purpose].phrase)}: ${esc(list(cost.parts.map((p) => `${p.count} ${p.category.toLowerCase().slice(0, p.count > 1 ? undefined : -1)} at about ${money(p.each)}`)))}.${cost.usesMinimum ? ` The cafe has a minimum spend of ${money(c.minSpend)}, so that is used.` : ""}</p>` : "<p>Not known yet, because there are no menu prices.</p>"}
         ${c.rules?.length ? `<h2>House rules</h2><ul class="rules">${c.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</section>
@@ -58,12 +57,6 @@
       document.getElementById("menu-rows").innerHTML = kinds.flatMap((k) => c.menu.filter((i) => i.category === k && (!kind || k === kind))).map((i) => `<tr class="${i.available ? "" : "off"}"><th scope="row">${esc(i.name)}${i.allergens ? `<small>Contains ${esc(i.allergens)}</small>` : ""}</th><td>${esc(i.category)}</td><td>${C.dietOf(i) ? C.DIETS[C.dietOf(i)] : ""}</td><td class="num">${i.available ? money(i.price) : "Not available"}</td></tr>`).join("");
     };
     if (c.menu.length) { drawMenu(); document.getElementById("kinds").addEventListener("click", (e) => { if (e.target.dataset.kind != null) { kind = e.target.dataset.kind; drawMenu(); } }); }
-    document.getElementById("print").addEventListener("click", () => window.print());
-    document.getElementById("listen")?.addEventListener("click", (e) => {
-      const b = e.currentTarget, start = b.getAttribute("aria-pressed") === "false";
-      if (!start) root.CafeSound.stop(); else if (!root.CafeSound.play(c.facts.quiet)) return toast("This browser can't play the sound");
-      b.setAttribute("aria-pressed", start); b.textContent = start ? "Stop the sound" : "Hear how loud it is"; document.getElementById("listen-note").hidden = !start;
-    });
   }
 
   const missing = (main) => { main.innerHTML = `<h1>We can't find that page</h1><p>The cafe may have been removed, or the link may be incomplete.</p><a class="button" href="#/find">Find a cafe</a>`; };
@@ -96,7 +89,7 @@
   }
 
   /* ---------- meet in the middle ---------- */
-  const group = { purpose: "friends", budget: 400, people: [{ name: "You", area: "college", mode: "transit" }, { name: "Friend 1", area: "station", mode: "walk" }], votes: {}, chosen: "" };
+  const group = { purpose: "friends", budget: 400, people: [{ name: "You", area: "college", mode: "transit" }, { name: "Friend 1", area: "station", mode: "walk" }], chosen: "" };
 
   function meet(main) {
     main.innerHTML = `<h1>Meet in the middle</h1><p class="lead">Add where everyone starts. The fairest cafe is the one where the longest trip is as short as possible.</p>
@@ -112,15 +105,14 @@
     const update = () => {
       const ps = group.people.map((p) => ({ ...p, from: AREAS[p.area] }));
       const { results, lowest } = C.meet(S.cafes(), ps, { purpose: group.purpose, budget: group.budget, now: new Date() });
-      const top = results.slice(0, 5), votes = (id) => group.people.filter((_, i) => group.votes[i] === id).length;
+      const top = results.slice(0, 5);
       const chosen = group.chosen && S.cafe(group.chosen), pick = chosen && results.find((r) => r.cafe.id === chosen.id);
       redraw(document.getElementById("meet-results"), pick ? `<div class="chosen"><h2>You're meeting at ${esc(chosen.name)}</h2><p>${esc(AREAS[chosen.area].name)}. ${esc(hours(chosen))}.</p>
           <ul class="trips">${group.people.map((p, i) => `<li><span>${esc(p.name)}</span><span>${pick.trips[i]} min ${esc(C.TRAVEL[p.mode].name.toLowerCase())}</span></li>`).join("")}</ul>
-          <p><a class="button" href="#/postcards/${esc(chosen.id)}">Send a postcard invitation</a> <button type="button" class="quiet" id="unchoose">Choose again</button></p></div>`
+          <p><a class="button" href="#/cafe/${esc(chosen.id)}">See this cafe</a> <button type="button" class="quiet" id="unchoose">Choose again</button></p></div>`
         : top.length ? `<ol class="results meet">${top.map((r, i) => `<li><div><h3><span class="rank">${i + 1}</span><a href="#/cafe/${esc(r.cafe.id)}">${esc(r.cafe.name)}</a></h3>
           <p class="facts"><strong>Longest trip ${r.longest} min</strong><span>shortest ${Math.min(...r.trips)} min</span><span>${r.cost ? `about ${money(r.cost.total)} each` : "cost not known yet"}</span></p>
-          <div class="votes" role="group" aria-label="Votes for ${esc(r.cafe.name)}">${group.people.map((p, k) => `<button type="button" id="v${i}-${k}" data-vote="${k}" data-cafe="${esc(r.cafe.id)}" aria-pressed="${group.votes[k] === r.cafe.id}">${esc(p.name)}</button>`).join("")}</div>
-          <button type="button" class="button second" data-choose="${esc(r.cafe.id)}">Choose this cafe${votes(r.cafe.id) ? ` (${votes(r.cafe.id)} ${votes(r.cafe.id) === 1 ? "vote" : "votes"})` : ""}</button></div></li>`).join("")}</ol><p class="note">Tap a name to record that person's vote. Trip times are estimates.</p>`
+          <button type="button" class="button second" data-choose="${esc(r.cafe.id)}">Choose this cafe</button></div></li>`).join("")}</ol><p class="note">Trip times are estimates.</p>`
         : `<h2>No cafe suits everyone yet</h2><p>${lowest ? `The cheapest match costs about ${money(lowest)} each. Raise the budget or change the plan.` : "Change the plan to see more cafes."}</p>`);
       root.CafeMap(document.getElementById("map"), (pick ? [pick] : top).map((r, i) => ({ cafe: r.cafe, text: i + 1, strong: !i })).reverse(), { people: ps });
     };
@@ -132,71 +124,17 @@
       if (gone != null) group.people.splice(Number(gone), 1);
       else if (e.target.id === "add-person") group.people.push({ name: `Friend ${group.people.length}`, area: "market", mode: "transit" });
       else return;
-      group.votes = {}; group.chosen = ""; drawPeople(); update();
+      group.chosen = ""; drawPeople(); update();
       if (gone != null) document.getElementById("n0").focus(); else document.getElementById(`n${group.people.length - 1}`).focus();
     });
     document.getElementById("meet-results").addEventListener("click", (e) => {
       const d = e.target.dataset;
-      if (d.vote) group.votes[d.vote] = group.votes[d.vote] === d.cafe ? undefined : d.cafe;
-      else if (d.choose) group.chosen = d.choose; else if (e.target.id === "unchoose") group.chosen = ""; else return;
+      if (d.choose) group.chosen = d.choose; else if (e.target.id === "unchoose") group.chosen = ""; else return;
       update();
     });
     drawPeople(); update();
   }
 
-  /* ---------- postcards ---------- */
-  function postcards(main, _, params) {
-    const all = S.cafes(), moods = [...new Set(all.flatMap((c) => c.moods))].sort();
-    let mood = moods.includes(params.get("mood")) ? params.get("mood") : "";
-    main.innerHTML = `<h1>Pick a mood</h1><div class="mood-pick" id="moods" role="group" aria-label="Moods"></div><ul class="cards" id="cards" aria-live="polite"></ul>`;
-    const update = () => {
-      redraw(document.getElementById("moods"), ["", ...moods].map((m, i) => `<button type="button" id="mood${i}" data-mood="${esc(m)}" aria-pressed="${m === mood}">${esc(m || "every mood")}</button>`).join(""));
-      document.getElementById("cards").innerHTML = all.filter((c) => !mood || c.moods.includes(mood)).map((c) => `<li><a class="postcard" href="#/postcards/${esc(c.id)}"><span class="art">${picture(c)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(list(c.moods))}</span></span></a></li>`).join("");
-    };
-    document.getElementById("moods").addEventListener("click", (e) => { if (e.target.dataset.mood != null) { mood = e.target.dataset.mood; update(); } });
-    update();
-  }
-
-  const MAX_MESSAGE = 140;
-  function postcard(main, id, params) {
-    const c = S.cafe(id);
-    if (!c) return missing(main);
-    const received = (params.get("m") || "").slice(0, MAX_MESSAGE);
-    const back = (text) => `<p class="message">${esc(text)}</p><div class="address"><span class="stamp">${picture(c)}</span><p>${esc(c.name)}<br>${esc(AREAS[c.area].name)}<br>${esc(hours(c))}</p></div>`;
-    main.innerHTML = `<h1>${received ? "Someone sent you a postcard" : `A postcard from ${esc(c.name)}`}</h1>
-      <div class="pair"><div class="postcard big"><span class="art">${picture(c, `Postcard of ${c.name}`)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(list(c.moods))}</span></span></div><div class="back" id="back">${back(received || "Your message goes here.")}</div></div>
-      ${received ? `<p><a class="button" href="#/cafe/${esc(c.id)}">See this cafe</a> <a class="button second" href="#/postcards/${esc(c.id)}">Write one back</a></p>` : `<form id="write" class="write"><label for="msg">Your message</label><textarea id="msg" maxlength="${MAX_MESSAGE}" rows="3" placeholder="Saturday at four? I'll get the corner table."></textarea>
-        <p><button class="button" type="submit">Copy link</button> <button class="button second" type="button" id="download">Download image</button></p>${c.mine ? `<p class="note">The link opens only in this browser until the site has a server. The image can be sent to anyone.</p>` : ""}</form>`}`;
-    if (received) return;
-    const msg = document.getElementById("msg");
-    msg.addEventListener("input", () => { document.getElementById("back").innerHTML = back(msg.value || "Your message goes here."); });
-    document.getElementById("write").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const link = `${location.href.split("#")[0]}#/postcards/${encodeURIComponent(c.id)}?m=${encodeURIComponent(msg.value.trim() || "Meet me here?")}`;
-      try { await navigator.clipboard.writeText(link); toast("Link copied"); if (c.mine) S.count("cards"); } catch {
-        let box = document.getElementById("link-box");
-        if (!box) { box = Object.assign(document.createElement("input"), { id: "link-box", readOnly: true }); box.setAttribute("aria-label", "Link to copy"); e.target.append(box); }
-        box.value = link; box.focus(); box.select();
-      }
-    });
-    document.getElementById("download").addEventListener("click", () => download(c, msg.value.trim()));
-  }
-
-  async function download(c, message) {
-    await Promise.all([document.fonts.load("72px 'Instrument Serif'"), document.fonts.load("36px 'Instrument Sans'")]);
-    const canvas = Object.assign(document.createElement("canvas"), { width: 1200, height: message ? 1190 : 1010 }), g = canvas.getContext("2d");
-    const img = new Image();
-    img.src = c.photo || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(Scenes.draw(c).replace("<svg ", '<svg width="1200" height="800" '));
-    try { await img.decode(); } catch { return toast("The picture could not be made. Try copying the link."); }
-    g.fillStyle = "#fcffe3"; g.fillRect(0, 0, 1200, canvas.height);
-    const s = Math.max(1140 / img.width, 760 / img.height), w = 1140 / s, h = 760 / s;
-    g.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 30, 30, 1140, 760);
-    g.fillStyle = "#80002a"; g.font = "84px 'Instrument Serif'"; g.fillText(c.name, 40, 890, 1120);
-    g.font = "36px 'Instrument Sans'"; g.fillText(`${list(c.moods)}. ${AREAS[c.area].name}.`, 40, 950, 1120);
-    if (message) { let line = "", y = 1020; for (const word of message.split(/\s+/)) { if (g.measureText(line + word).width > 1100) { g.fillText(line, 40, y, 1120); y += 46; line = ""; } line += word + " "; } g.fillText(line, 40, y, 1120); }
-    canvas.toBlob((blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${c.id}-postcard.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast("Image downloaded"); if (c.mine) S.count("cards"); });
-  }
-
   root.CafeUI = { esc, money, clock, list, options, areaOptions, picture, dayName, hours, toast, redraw, missing, segments, query, km, openText, postRow };
-  root.CafePages = { cafe, "whats-on": whatsOn, meet, postcards, postcard };
+  root.CafePages = { cafe, "whats-on": whatsOn, meet };
 })(this);

@@ -73,9 +73,9 @@
     return text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
   }
 
-  function search(cafes, { purpose, origin, budget, diet = "", openNow = false, within = 0, now = new Date() }) {
+  function search(cafes, { purpose, origin, budget, mood = "", diet = "", openNow = false, within = 0, now = new Date() }) {
     const matching = cafes.map((cafe) => ({ cafe, cost: visitCost(cafe, purpose), km: distance(origin, cafe), ...scoreCafe(cafe, purpose) }))
-      .filter((r) => (!within || r.km <= within) && (!openNow || isOpen(r.cafe, now)) && suitsDiet(r.cafe, diet));
+      .filter((r) => (!within || r.km <= within) && (!mood || r.cafe.moods.includes(mood)) && (!openNow || isOpen(r.cafe, now)) && suitsDiet(r.cafe, diet));
     const results = matching.filter((r) => !r.cost || r.cost.total <= budget)
       .sort((a, b) => (b.score - b.km * 0.02) - (a.score - a.km * 0.02));
     const over = matching.filter((r) => r.cost && r.cost.total > budget);

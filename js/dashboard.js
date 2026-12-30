@@ -74,7 +74,7 @@
     const rows = upcoming(x).slice(0, 4);
     el.innerHTML = `<div class="desk-head"><h1>Overview</h1><div class="actions">${U.segments("range", [["7", "Last 7 days"], ["30", "Last 30 days"]], String(range), "Period")}<a class="button" href="${base}/posts">Post something</a></div></div>
       ${x.sample ? "" : `<p class="note">Counted in this browser only, until the site has a server.</p>`}
-      <div class="kpis">${card("shown", "Shown in search")}${card("opened", "Page opened")}${card("posts", "Events and offers seen")}${card("cards", "Postcards sent")}</div>
+      <div class="kpis">${card("shown", "Shown in search")}${card("opened", "Page opened")}${card("posts", "Events and offers seen")}</div>
       <div class="cards2"><section class="box"><div class="box-head"><h2>Reach each day</h2><p class="legend"><span class="now">This period</span><span class="then">${before[0].toUpperCase() + before.slice(1)}</span></p></div><div id="chart"></div></section>
         <section class="box"><h2>What visitors had planned</h2><p class="note">Plans people had picked when your cafe came up, ${x.sample ? "all time" : "since you registered"}.</p>${plans.length ? `<ul class="bars">${plans.map(([k, n]) => `<li><span>${esc(C.PURPOSES[k].name)}</span><span class="bar"><i style="width:${n / plans[0][1] * 100}%"></i></span><strong>${Math.round(n / all * 100)}%</strong></li>`).join("")}</ul>` : "<p>Nobody has come across your cafe yet. Search for it on the Find page to see this fill in.</p>"}</section></div>
       <div class="cards2"><section class="box"><div class="box-head"><h2>Coming up</h2><a href="${base}/posts">All events and offers</a></div>${postTable(rows, false)}</section>

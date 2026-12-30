@@ -63,4 +63,5 @@
     m.pins = pins; m.opts = opts; m.draw();
     return m;
   };
+  root.CafeMap.TOWN = TOWN; // the home page pours its own round map
 })(this);

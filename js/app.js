@@ -4,8 +4,7 @@
   function show(moved) {
     const [path, search = ""] = location.hash.replace(/^#\/?/, "").split("?");
     const [first = "", id] = path.split("/");
-    root.CafeSound.stop();
-    const name = !first ? "home" : first === "postcards" && id ? "postcard" : first;
+    const name = !first ? "home" : first === "postcards" ? "find" : first;
     const page = Object.hasOwn(Pages, name) ? Pages[name] : root.CafeUI.missing;
     document.body.dataset.page = name;
     let key = id; try { key = decodeURIComponent(id || ""); } catch { /* keep the raw text */ }
@@ -14,7 +13,7 @@
     document.querySelectorAll("[data-nav]").forEach((a) => a.dataset.nav === (first || "home") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     const title = main.querySelector("h1")?.textContent;
     document.title = name === "home" || !title ? "Cafe finder" : `${title} | Cafe finder`;
-    if (moved) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+    if (moved) { window.scrollTo({ top: 0, behavior: "instant" }); main.focus({ preventScroll: true }); }
   }
   window.addEventListener("hashchange", () => show(true));
   root.CafeApp = { show };
