@@ -62,6 +62,12 @@
   }
   const suitsDiet = (cafe, diet) => !diet || (cafe.menu || []).some((i) => i.available && i.category !== "Drinks" && i[diet]);
 
+  // Looks in the name, area, mood words and menu, so "kulfi" or "quiet" both work.
+  function matchesText(cafe, text, areaName = "") {
+    const hay = [cafe.name, areaName, ...(cafe.moods || []), ...(cafe.menu || []).filter((i) => i.available).map((i) => i.name)].join(" ").toLowerCase();
+    return text.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
+  }
+
   function search(cafes, { purpose, origin, budget, diet = "", openNow = false, within = 0, now = new Date() }) {
     const matching = cafes.map((cafe) => ({ cafe, cost: visitCost(cafe, purpose), km: distance(origin, cafe), ...scoreCafe(cafe, purpose) }))
       .filter((r) => (!within || r.km <= within) && (!openNow || isOpen(r.cafe, now)) && suitsDiet(r.cafe, diet));
@@ -119,8 +125,16 @@
     until: p.untilInDays != null ? isoDay(addDays(now, p.untilInDays)) : p.until,
   }));
 
+  // Daily totals for the last n days, next to the n days before them.
+  function reachSeries(days, now, n) {
+    const sum = (d) => { const r = days[isoDay(d)] || {}; return (r.shown || 0) + (r.opened || 0) + (r.posts || 0) + (r.cards || 0); };
+    const row = (back) => Array.from({ length: n }, (_, i) => { const date = addDays(now, i - n + 1 - back); return { date, value: sum(date) }; });
+    return { current: row(0), previous: row(n) };
+  }
+  const reachTotal = (days, now, n, what, back = 0) => Array.from({ length: n }, (_, i) => (days[isoDay(addDays(now, -i - back))] || {})[what] || 0).reduce((a, b) => a + b, 0);
+
   const sameName = (a, b) => { const k = (s) => s.toLowerCase().replace(/^the /, "").replace(/[^\p{L}\p{N}]/gu, ""); return k(a) !== "" && k(a) === k(b); };
 
-  const api = { PURPOSES, FACTS, TRAVEL, distance, travelMinutes, visitCost, scoreCafe, isOpen, suitsDiet, search, meet, isoDay, addDays, occurrences, whatsOn, datePosts, sameName };
+  const api = { PURPOSES, FACTS, TRAVEL, distance, travelMinutes, visitCost, scoreCafe, isOpen, suitsDiet, matchesText, reachSeries, reachTotal, search, meet, isoDay, addDays, occurrences, whatsOn, datePosts, sameName };
   if (typeof module !== "undefined") module.exports = api; else root.CafeCore = api;
 })(this);

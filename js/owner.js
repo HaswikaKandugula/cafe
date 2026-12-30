@@ -6,7 +6,7 @@
   const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
   const newItem = () => ({ name: "", category: "Drinks", price: "", vegetarian: false, vegan: false, allergens: "", available: true });
-  const newRegistration = () => ({ status: "draft", claimOf: "", menu: [newItem()], menuFile: "", menuUpdated: "", details: { name: "", address: "", area: "college", x: null, y: null, open: "08:00", close: "21:00", minSpend: "", contact: "", phone: "", quiet: "", wifi: "", plugs: "", stay: "", seating: "", moods: [], best: "", scene: "window", scheme: "marigold", photo: "" } });
+  const newRegistration = () => ({ status: "draft", claimOf: "", menu: [newItem()], menuFile: "", menuUpdated: "", details: { name: "", address: "", area: "college", x: null, y: null, open: "08:00", close: "21:00", minSpend: "", contact: "", phone: "", quiet: "", wifi: "", plugs: "", stay: "", seating: "", moods: [], best: "", rules: "", scene: "window", scheme: "marigold", photo: "" } });
   const reg = () => S.state.registration || (S.state.registration = newRegistration());
   const save = () => { if (!S.save()) toast("This browser is out of space, so the last change was not saved. Try a smaller photo."); };
 
@@ -57,7 +57,8 @@
       <fieldset><legend>Your contact</legend><div class="grid">${field("Your name and role", `<input name="contact" required maxlength="60" value="${esc(f.contact)}">`)}${field("Cafe's public phone number", `<input type="tel" name="phone" required maxlength="20" value="${esc(f.phone)}">`, "Used to check that you represent the cafe")}</div></fieldset>
       <fieldset><legend>What it's like</legend><div class="grid">${FACTS.map(([k, t, o]) => field(t, `<select name="${k}">${options(o, f[k])}</select>`)).join("")}</div>
         <p class="group-label" id="mood-label">Choose up to three mood words</p><div class="mood-pick" role="group" aria-labelledby="mood-label" id="mood-words">${D.MOODS.map((m) => `<button type="button" data-mood="${m}" aria-pressed="${f.moods.includes(m)}">${m}</button>`).join("")}</div>
-        ${field("When is it at its best?", `<input name="best" required maxlength="90" placeholder="Best on a rainy afternoon, by the window." value="${esc(f.best)}">`)}</fieldset>
+        ${field("When is it at its best?", `<input name="best" required maxlength="90" placeholder="Best on a rainy afternoon, by the window." value="${esc(f.best)}">`)}
+        ${field("House rules", `<textarea name="rules" rows="3" maxlength="300" placeholder="Laptops are welcome until 6 pm">${esc(f.rules || "")}</textarea>`, "Optional. One rule on each line, up to five")}</fieldset>
       <fieldset><legend>Postcard picture</legend><div class="picture-pick"><div class="cafe-pic" id="pic"></div><div>
         ${field("Drawing", `<select name="scene">${options([["window", "Window seat"], ["books", "Bookshelves"], ["counter", "Counter"], ["street", "Street front"], ["garden", "Garden"], ["rooftop", "Rooftop"]], f.scene)}</select>`)}
         ${field("Colours", `<select name="scheme">${options(Object.entries(S.SCHEMES).map(([k, s]) => [k, s.name]), f.scheme)}</select>`)}
@@ -65,7 +66,7 @@
       <p><button class="button">Save and continue to menu</button> <span class="note">Your answers are saved as you type.</span></p></form>`;
     const form = document.getElementById("details");
     const drawPic = () => { document.getElementById("pic").innerHTML = U.picture({ scene: f.scene, colors: S.SCHEMES[f.scheme].colors, photo: f.photo }); document.getElementById("no-photo").hidden = !f.photo; };
-    const drawPin = () => { const a = D.AREAS[f.area]; document.getElementById("pin-map").innerHTML = U.map([{ cafe: { id: "", name: "Your cafe", x: f.x ?? a.x, y: f.y ?? a.y }, text: "", strong: true }], { pick: true }); };
+    const drawPin = () => { const a = D.AREAS[f.area]; root.CafeMap(document.getElementById("pin-map"), [{ cafe: { id: "", name: "Your cafe", x: f.x ?? a.x, y: f.y ?? a.y }, text: "", strong: true }], { pick: (x, y) => { f.x = x; f.y = y; drawPin(); save(); } }); };
     const twin = () => D.CAFES.find((c) => C.sameName(c.name, f.name));
     const drawTwin = () => { const t = twin(); document.getElementById("duplicate").innerHTML = t && r.claimOf !== t.id ? `<div class="notice"><p>${esc(t.name)} on ${esc(D.AREAS[t.area].name)} is already listed. If it's yours, claim it instead of adding it twice.</p><button type="button" class="button second" id="claim">Claim this listing</button></div>` : r.claimOf ? `<div class="notice"><p>You're claiming the existing listing for ${esc(S.cafe(r.claimOf)?.name || f.name)}.</p></div>` : ""; };
     form.addEventListener("input", (e) => {
@@ -82,14 +83,10 @@
       if (e.target.id === "no-photo") { f.photo = ""; document.getElementById("photo").value = ""; drawPic(); save(); }
       if (e.target.id === "claim") {
         const t = twin(), near = (v) => v == null ? "" : v >= 4 ? "high" : v === 3 ? "some" : "low";
-        r.claimOf = t.id; Object.assign(f, { name: t.name, area: t.area, x: t.x, y: t.y, open: t.open, close: t.close, minSpend: t.minSpend || "", moods: [...t.moods], best: t.best, scene: t.scene });
+        r.claimOf = t.id; Object.assign(f, { name: t.name, area: t.area, x: t.x, y: t.y, open: t.open, close: t.close, minSpend: t.minSpend || "", moods: [...t.moods], best: t.best, scene: t.scene, rules: (t.rules || []).join("\n") });
         for (const [k] of FACTS) f[k] = near(t.facts[k]);
         r.menu = t.menu.map((i) => ({ ...i })); save(); details(main); toast("Listing details filled in");
       }
-    });
-    document.getElementById("pin-map").addEventListener("click", (e) => {
-      e.preventDefault(); const svg = e.currentTarget.querySelector("svg"), b = svg.getBoundingClientRect();
-      f.x = Math.round((e.clientX - b.left) / b.width * 740) / 100; f.y = Math.round((e.clientY - b.top) / b.height * 500) / 100; drawPin(); save();
     });
     document.getElementById("photo").addEventListener("change", async (e) => { const file = e.target.files[0]; if (!file) return; try { f.photo = await shrink(file); drawPic(); save(); } catch { toast("That file could not be read as a photo. Try a JPG or PNG."); } });
     form.addEventListener("submit", (e) => { e.preventDefault(); const p = detailProblems(f); if (p.length) return showProblems(p); location.hash = "#/join/menu"; });
@@ -135,39 +132,6 @@
     document.getElementById("submit").addEventListener("click", () => { r.menu = items.length ? items : [newItem()]; r.status = "in review"; r.menuUpdated = C.isoDay(new Date()); r.note = ""; save(); toast("Submitted for review"); location.hash = "#/dashboard"; });
   }
 
-  const STATUS = {
-    draft: ["Draft", "Finish your registration and submit it for review."],
-    "in review": ["In review", "The team checks that you represent the cafe and that the details are right."],
-    "changes needed": ["Changes needed", "Fix the points below, then submit again. Everything you entered is still here."],
-    live: ["Live", "Visitors can find your cafe."],
-  };
-
-  function dashboard(main) {
-    const r = S.state.registration;
-    if (!r) { main.innerHTML = `<h1>Cafe owner dashboard</h1><p class="lead">You haven't registered a cafe in this browser yet.</p><a class="button" href="#/join">Register your cafe</a>`; return; }
-    const [label, text] = STATUS[r.status], live = r.status === "live", id = r.claimOf || "my-cafe", reach = S.state.reach;
-    main.innerHTML = `<h1>${esc(r.details.name || "Your cafe")}</h1><div class="status ${r.status.replace(" ", "-")}"><h2>${label}</h2><p>${text}</p>${r.note ? `<p><strong>${esc(r.note)}</strong></p>` : ""}
-        <p>${r.status === "in review" ? "" : `<a class="button${live ? " second" : ""}" href="#/join/details">${live ? "Edit cafe details" : "Continue"}</a> `}${live ? `<a class="button second" href="#/cafe/${esc(id)}">See your page</a>` : ""}</p>
-        ${r.status === "in review" ? `<div class="notice"><p>There is no review team in this preview version, so you can make the team's decision here to see what happens next.</p><p><button class="button" id="approve">Approve the cafe</button> <button class="button second" id="reject">Ask for changes</button></p></div>` : ""}</div>
-      ${live ? `<section><h2>Reach</h2><p class="note">Counted in this browser only.</p><dl class="reach"><div><dt>Times shown in search</dt><dd>${reach.shown}</dd></div><div><dt>Cafe page opened</dt><dd>${reach.opened}</dd></div><div><dt>Events and offers shown</dt><dd>${reach.posts}</dd></div></dl></section>
-      <section><h2>Events and offers</h2><div id="mine"></div><details id="new-post"><summary>Post an event or offer</summary>${postForm()}</details></section>
-      <section><details id="edit-menu"><summary>Update the menu</summary><div id="editor"></div><p><button class="button" id="save-menu">Save menu</button></p></details></section>` : ""}
-      <p><button class="quiet" id="delete" type="button">Delete my cafe from this browser</button></p><div id="confirm" aria-live="polite"></div>`;
-    const on = (i, fn) => document.getElementById(i)?.addEventListener("click", fn);
-    on("approve", () => { r.status = "live"; r.published = structuredClone({ details: r.details, menu: filled(r), claimOf: r.claimOf, menuUpdated: r.menuUpdated }); save(); dashboard(main); toast("Your cafe is live"); });
-    on("reject", () => { r.status = "changes needed"; r.note = "The opening hours don't match the sign on your door. Check them and submit again."; save(); dashboard(main); });
-    on("delete", () => { document.getElementById("confirm").innerHTML = `<div class="notice bad"><p>This removes the cafe, its menu and its posts. It can't be undone.</p><button class="button" id="really">Delete everything</button> <button class="quiet" id="keep">Keep it</button></div>`; on("really", () => { S.reset(); dashboard(main); toast("Cafe deleted"); }); on("keep", () => { document.getElementById("confirm").innerHTML = ""; }); });
-    if (!live) return;
-
-    const editing = { menu: structuredClone(r.menu) };
-    menuEditor(document.getElementById("editor"), editing, () => {});
-    on("save-menu", () => { const p = menuProblems({ menu: editing.menu, menuFile: r.menuFile }); if (p.length) return toast(p[0]); r.menu = filled(editing).length ? filled(editing) : [newItem()]; r.menuUpdated = C.isoDay(new Date()); r.published.menu = structuredClone(filled(r)); r.published.menuUpdated = r.menuUpdated; save(); toast("Menu saved"); });
-
-    const drawPosts = () => { const own = S.state.posts.filter((p) => p.cafe === id); document.getElementById("mine").innerHTML = own.length ? `<ul class="own">${own.map((p) => `<li><div><strong>${esc(p.title)}</strong>${p.cancelled ? " (cancelled)" : ""}<br><span>${p.date ? esc(new Date(p.date + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })) : `Every ${esc(U.list(p.days.map((d) => DAY_NAMES[d])))}`}, ${clock(p.start)} to ${clock(p.end)}</span></div><span>${p.type === "event" && !p.cancelled ? `<button type="button" class="quiet" data-cancel="${p.id}">Cancel event</button>` : ""}<button type="button" class="quiet" data-del="${p.id}">Delete</button></span></li>`).join("")}</ul>` : "<p>You haven't posted anything yet.</p>"; };
-    document.getElementById("mine").addEventListener("click", (e) => { const { cancel, del } = e.target.dataset; if (cancel) S.state.posts.find((p) => p.id === cancel).cancelled = true; else if (del) S.state.posts = S.state.posts.filter((p) => p.id !== del); else return; save(); drawPosts(); toast(cancel ? "Event cancelled" : "Post deleted"); });
-    wirePostForm(id, drawPosts); drawPosts();
-  }
-
   const postForm = () => `<form id="post" class="form" novalidate><div id="post-errors" role="alert"></div>
       ${U.segments("type", [["event", "Event"], ["offer", "Offer"]], "event", "What is it?")}
       <div class="grid">${field("Title", `<input name="title" maxlength="50">`)}${field("Description", `<input name="text" maxlength="140">`)}
@@ -191,10 +155,10 @@
       box.innerHTML = problems.length ? `<div class="notice bad"><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
       if (problems.length) return box.scrollIntoView({ block: "center" });
       const post = { id: "own-" + Date.now(), cafe, type: g("type"), title: g("title"), text: g("text"), start: g("start"), end: g("end"), ...(weekly ? { days: v.getAll("day").map(Number) } : { date: g("date") }), ...(offer ? { conditions: g("conditions"), until: weekly ? g("until") : g("date") } : { price: Number(g("price")) || 0, join: g("join"), loud: v.has("loud") }) };
-      S.state.posts.push(post); save(); form.reset(); swap(); document.getElementById("new-post").open = false; done(); toast(offer ? "Offer posted" : "Event posted");
+      S.state.posts.push(post); save(); form.reset(); swap(); done(); toast(offer ? "Offer posted" : "Event posted");
     });
   }
 
   Pages.join = join;
-  Pages.dashboard = dashboard;
+  root.CafeOwner = { filled, menuProblems, menuEditor, postForm, wirePostForm, newItem, DAY_NAMES, save };
 })(this);

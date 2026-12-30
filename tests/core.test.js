@@ -67,3 +67,19 @@ test("duplicate names are caught", () => {
   assert.ok(C.sameName("the loud kettle", "The Loud  Kettle!"));
   assert.ok(!C.sameName("Slow Tuesday", "Slow Monday"));
 });
+
+test("text search covers menus, moods and areas", () => {
+  const find = (t) => CAFES.filter((c) => C.matchesText(c, t, AREAS[c.area].name)).map((c) => c.id);
+  assert.deepEqual(find("kulfi"), ["loud-kettle"]);
+  assert.ok(find("quiet lakeside").includes("north-window"));
+  assert.equal(find("zzz").length, 0);
+});
+
+test("reach compares this period with the one before", () => {
+  const days = { "2026-12-30": { shown: 3, opened: 1 }, "2026-12-23": { shown: 5 } };
+  const s = C.reachSeries(days, now, 7);
+  assert.equal(s.current.at(-1).value, 4);
+  assert.equal(s.previous.at(-1).value, 5);
+  assert.equal(C.reachTotal(days, now, 7, "shown"), 3);
+  assert.equal(C.reachTotal(days, now, 7, "shown", 7), 5);
+});

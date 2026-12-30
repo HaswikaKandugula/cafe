@@ -1,7 +1,7 @@
 /* Everything saved by this version stays in this browser. A server would replace this file. */
 (function (root) {
   const D = root.CafeData, C = root.CafeCore, KEY = "cafe-finder-v1";
-  const blank = () => ({ registration: null, posts: [], reach: { shown: 0, opened: 0, posts: 0 } });
+  const blank = () => ({ registration: null, posts: [], days: {}, plans: {} });
   let state;
   try { state = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { state = blank(); }
 
@@ -19,14 +19,14 @@
       scene: f.scene, colors: SCHEMES[f.scheme].colors, photo: f.photo || "", moods: f.moods, best: f.best,
       facts: { quiet: factLevel[f.quiet], wifi: factLevel[f.wifi], plugs: factLevel[f.plugs], stay: factLevel[f.stay], seating: factLevel[f.seating],
         mood: f.moods.some((m) => ["romantic", "cosy", "leafy", "starlit"].includes(m)) ? 4 : null, food: menu.length ? Math.min(5, 1 + meals) : null, speed: f.moods.includes("quick") ? 4 : null },
-      menu, updated: 0, updatedOn: reg.menuUpdated, mine: true,
+      menu, rules: (f.rules || "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 5), updated: 0, updatedOn: reg.menuUpdated, mine: true,
     };
   }
   const SCHEMES = {
-    marigold: { name: "Marigold", colors: ["#F5D06A", "#2F5D3A", "#C9472F", "#FFF6DC"] },
-    plum: { name: "Plum", colors: ["#F0B7A4", "#5B1A4A", "#F5A800", "#FFF4DF"] },
-    lake: { name: "Lake", colors: ["#DCE3E6", "#24476B", "#E0452B", "#9CC9DE"] },
-    leaf: { name: "Leaf", colors: ["#9CC9DE", "#2F5D3A", "#F5A800", "#F8EFD8"] },
+    marigold: { name: "Butter", colors: ["#f0e89f", "#42251d", "#fb4d00", "#ffffff"] },
+    plum: { name: "Roast", colors: ["#6e5140", "#42251d", "#f0e89f", "#f0f0ee"] },
+    lake: { name: "Sky", colors: ["#d2e8ff", "#42251d", "#fb4d00", "#ffffff"] },
+    leaf: { name: "Orange", colors: ["#fb4d00", "#42251d", "#f0e89f", "#ffffff"] },
   };
 
   root.CafeStore = {
@@ -42,6 +42,13 @@
     },
     cafe(id) { return this.cafes().find((c) => c.id === id); },
     posts(now) { return [...C.datePosts(D.POSTS, now), ...state.posts]; },
-    count(what) { if (state.registration?.published) { state.reach[what]++; save(); } },
+    // Adds one to today's reach for the owner's cafe.
+    count(what, plan) {
+      if (!state.registration?.published) return;
+      const key = C.isoDay(new Date()), day = state.days[key] || (state.days[key] = {});
+      day[what] = (day[what] || 0) + 1;
+      if (plan) state.plans[plan] = (state.plans[plan] || 0) + 1;
+      save();
+    },
   };
 })(this);
