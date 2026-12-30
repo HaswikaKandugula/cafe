@@ -83,3 +83,20 @@ test("reach compares this period with the one before", () => {
   assert.equal(C.reachTotal(days, now, 7, "shown"), 3);
   assert.equal(C.reachTotal(days, now, 7, "shown", 7), 5);
 });
+
+test("the no-egg filter leaves out egg and anything uncertain", () => {
+  const dish = (o) => ({ menu: [{ name: "x", category: "Desserts", available: true, ...o }] });
+  assert.ok(C.suitsDiet(dish({ vegetarian: true, egg: false }), "eggless"));
+  assert.ok(C.suitsDiet(dish({ vegetarian: true, vegan: true }), "eggless"));
+  assert.ok(!C.suitsDiet(dish({ vegetarian: true, egg: true }), "eggless"));
+  assert.ok(!C.suitsDiet(dish({ vegetarian: true }), "eggless")); // saved before egg was asked about
+  assert.ok(C.suitsDiet(dish({ vegetarian: true, egg: true }), "vegetarian"));
+  const waffles = CAFES.flatMap((c) => C.dishesFor(c, "eggless")).filter((n) => /waffle/i.test(n));
+  assert.deepEqual(waffles, ["Eggless waffle"]);
+});
+
+test("a cafe's rating is the average of its own reviews", () => {
+  const reviews = [{ cafe: "a", stars: 5 }, { cafe: "a", stars: 2 }, { cafe: "b", stars: 1 }];
+  assert.deepEqual(C.ratingOf(reviews, "a"), { count: 2, average: 3.5 });
+  assert.deepEqual(C.ratingOf(reviews, "c"), { count: 0, average: null });
+});

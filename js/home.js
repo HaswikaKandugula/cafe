@@ -9,15 +9,15 @@
     main.innerHTML = `<section class="hero"><div class="hero-art">${Scenes.draw({ scene: "counter", colors: ["#5d3a2e", "#2a1610", "#f0e89f", "#6e5140"] })}</div>
         <div class="hero-text"><p>Tell it your plan, your budget and who's coming.<br>It finds the cafe.</p><a class="button butter" href="#/find">Open the map</a></div>
         <h1 aria-label="Cafe finder"><svg viewBox="0 0 1000 190" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">CAFE FINDER</text></svg></h1></section>
-      <section class="wide"><h2>What are you going out for?</h2><ul class="plans">${Object.entries(C.PURPOSES).map(([k, p]) => {
+      <section class="wide on-sky"><h2>What are you going out for?</h2><ul class="plans">${Object.entries(C.PURPOSES).map(([k, p]) => {
         const best = C.search(cafes, { purpose: k, origin, budget: SETTINGS.budget.max, now }).results[0];
         return `<li><a href="#/find?plan=${k}"><strong>${esc(p.name)}</strong>${best ? `<span>${esc(best.cafe.name)}, ${esc(AREAS[best.cafe.area].name)}</span><span>${best.cost ? `about ${money(best.cost.total)}` : ""}</span>` : ""}</a></li>`;
       }).join("")}</ul></section>
-      <section class="roast wide quote"><p>Two friends across town from each other should both have an easy trip.</p><a class="button butter" href="#/meet">Meet in the middle</a></section>
-      <section class="wide"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
-      <section class="wide"><div class="section-head"><h2>Postcards</h2><a href="#/postcards">Browse by mood</a></div></section>
-      <div class="strip" tabindex="0" role="region" aria-label="Cafe postcards">${cafes.slice(0, 8).map((c) => `<a class="postcard" href="#/postcards/${esc(c.id)}"><span class="art">${picture(c)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(U.list(c.moods))}</span></span></a>`).join("")}</div>
-      <section class="butter-band wide"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;
+      <section class="on-butter wide quote"><p>Two friends across town from each other should both have an easy trip.</p><a class="button" href="#/meet">Meet in the middle</a></section>
+      <section class="wide on-sand"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
+      <section class="dark strip-band"><div class="section-head"><h2>Postcards</h2><a href="#/postcards">Browse by mood</a></div>
+      <div class="strip" tabindex="0" role="region" aria-label="Cafe postcards">${cafes.slice(0, 8).map((c) => `<a class="postcard" href="#/postcards/${esc(c.id)}"><span class="art">${picture(c)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(U.list(c.moods))}</span></span></a>`).join("")}</div></section>
+      <section class="on-sky wide owners"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;
   }
 
   /* ---------- map search ---------- */
@@ -31,7 +31,7 @@
           <button type="button" class="clear" id="clear" aria-label="Clear search"${view.text ? "" : " hidden"}>×</button><button class="button">Search</button></div>
         <select name="purpose" aria-label="Plan">${options(Object.entries(C.PURPOSES).map(([k, p]) => [k, p.name]), query.purpose)}</select>
         <select name="within" aria-label="Distance">${options([[0, "Any distance"], [1, "Within 1 km"], [2, "Within 2 km"], [4, "Within 4 km"]], query.within)}</select>
-        <select name="diet" aria-label="Food">${options([["", "Any food"], ["vegetarian", "Vegetarian"], ["vegan", "Vegan"]], query.diet)}</select></form>
+        <select name="diet" aria-label="Food">${options([["", "Any food"], ["eggless", "Vegetarian, no egg"], ["vegetarian", "Vegetarian, egg is fine"], ["vegan", "Vegan"]], query.diet)}</select></form>
       <div class="finder"><section class="panel"><div class="tabs" role="tablist"><button type="button" role="tab" id="tab-cafes" aria-controls="results"></button><button type="button" role="tab" id="tab-today" aria-controls="results"></button></div>
         <div class="under"><label>Near <select name="area" id="area">${areaOptions(query.area)}</select></label><label class="check"><input type="checkbox" id="open"${query.openNow ? " checked" : ""}> Open now</label>
           <label class="budget" for="budget">Up to <output id="budget-out">${money(query.budget)}</output> each<input type="range" id="budget" min="${SETTINGS.budget.min}" max="${SETTINGS.budget.max}" step="${SETTINGS.budget.step}" value="${query.budget}"></label></div>
@@ -54,10 +54,11 @@
       const raise = lowest && Math.ceil(lowest / SETTINGS.budget.step) * SETTINGS.budget.step;
       const list = results.map((r) => {
         const o = first.get(r.cafe.id), c = r.cafe, open = view.route === c.id;
-        return `<li data-cafe="${esc(c.id)}"><a class="thumb" href="#/cafe/${esc(c.id)}" tabindex="-1" aria-hidden="true">${picture(c)}</a><div><h2><a href="#/cafe/${esc(c.id)}">${esc(c.name)}</a></h2>
+        return `<li data-cafe="${esc(c.id)}"><a class="thumb" href="#/cafe/${esc(c.id)}" tabindex="-1" aria-hidden="true">${picture(c)}</a><div><div class="title-row"><h2><a href="#/cafe/${esc(c.id)}">${esc(c.name)}</a></h2>${root.CafeProfile.heart(c)}</div>
           <p class="chips">${r.reasons.map((x) => `<span class="chip">${esc(x)}</span>`).join("")}${o ? `<span class="chip ${o.post.type}">${o.on ? "On now" : `Today ${U.clock(o.post.start)}`}: ${esc(o.post.title)}${quietPlan && o.post.loud ? ", may be loud" : ""}</span>` : ""}</p>
+          ${query.diet ? `<p class="dishes">Suits you: ${esc(U.list(C.dishesFor(c, query.diet)))}</p>` : ""}
           ${r.unknown.length ? `<p class="unknown">${esc(U.list(r.unknown))} not known yet</p>` : ""}
-          <p class="facts"><strong>${r.cost ? `About ${money(r.cost.total)}` : "Cost not known yet"}</strong><span>${esc(AREAS[c.area].name)}</span><span>${esc(openText(c, now))}</span></p>
+          <p class="facts"><strong>${r.cost ? `About ${money(r.cost.total)}` : "Cost not known yet"}</strong>${root.CafeProfile.ratingText(c.id)}<span>${esc(AREAS[c.area].name)}</span><span>${esc(openText(c, now))}</span></p>
           <p class="go"><button type="button" class="button" id="go-${esc(c.id)}" data-route="${esc(c.id)}" aria-expanded="${open}">Directions</button><span>${km(r.km)}</span></p>
           ${open ? `<p class="trip">From ${esc(origin.name)}: ${Object.entries(C.TRAVEL).map(([k, t]) => `${C.travelMinutes(origin, c, k)} min ${t.name.toLowerCase()}`).join(", ")}. These are estimates.</p>` : ""}</div></li>`;
       }).join("");

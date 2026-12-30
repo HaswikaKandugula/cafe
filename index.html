@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cafe finder</title>
   <meta name="description" content="Find a cafe that fits your plan, your budget and your friends.">
-  <meta name="theme-color" content="#42251d">
+  <meta name="theme-color" content="#f0e89f">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2342251d'/%3E%3Cpath d='M7 10h15l-2 13H9z' fill='%23f0e89f'/%3E%3Cpath d='M21 12q6 0 4 5q-1 2-5 2' fill='none' stroke='%23f0e89f' stroke-width='2'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -20,11 +20,13 @@
       <a href="#/postcards" data-nav="postcards">Postcards</a>
     </nav>
     <a class="for-cafes" href="#/join" data-nav="join">Register your cafe</a>
+    <a href="#/favourites" data-nav="favourites">My favourites</a>
+    <a id="account" href="#/login" data-nav="login">Log in</a>
   </header>
   <main id="main" tabindex="-1"><noscript>This site needs JavaScript to search for cafes.</noscript></main>
   <footer>
     <div><p class="big">Good coffee, right place.</p><p>The cafes, prices and events on this site are made-up samples, set in a made-up town.</p></div>
-    <nav aria-label="Footer"><a href="#/find">Find a cafe</a><a href="#/whats-on">What's on</a><a href="#/meet">Meet up</a><a href="#/postcards">Postcards</a></nav>
+    <nav aria-label="Footer"><a href="#/find">Find a cafe</a><a href="#/whats-on">What's on</a><a href="#/meet">Meet up</a><a href="#/postcards">Postcards</a><a href="#/favourites">My favourites</a></nav>
     <nav aria-label="For cafes"><a href="#/join">Register your cafe</a><a href="#/dashboard">Owner dashboard</a></nav>
   </footer>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -35,6 +37,7 @@
   <script src="js/map.js"></script>
   <script src="js/sound.js"></script>
   <script src="js/visitor.js"></script>
+  <script src="js/profile.js"></script>
   <script src="js/home.js"></script>
   <script src="js/owner.js"></script>
   <script src="js/dashboard.js"></script>

@@ -9,6 +9,10 @@ Download the project and open `index.html` in a browser. There is nothing to ins
 ## What it does
 
 - **Find:** search a map by plan, budget, distance and food. Cafes are ranked for the plan, with reasons, and Directions draws a line to the cafe with trip times.
+- **Food filter:** vegetarian without egg, vegetarian with egg, or vegan. A dish passes the no-egg filter only when the cafe has said it has no egg.
+- **Profiles:** sign up and log in to keep favourites, count visits and leave reviews.
+- **My favourites:** saved cafes, with the ones visited most first.
+- **Reviews:** one per person for each cafe, from 1 to 5 stars, with the date of the visit.
 - **Cafe pages:** a menu you can filter and print, house rules, what a visit costs, and a sound that suggests how loud the room is.
 - **What's on:** events and offers at nearby cafes, today, this week or this weekend.
 - **Meet up:** two to six people add where they start, and the site suggests the fairest cafe.
@@ -25,7 +29,9 @@ This version has no server.
 - The figures on the sample dashboard are made up. A registered cafe's own dashboard counts only visits in the same browser.
 - The room sound is generated from the cafe's noise rating. It is not a recording.
 - The map is a drawing of the made-up town, and Directions is not turn by turn.
-- There is no sign-in, no check that an owner represents the cafe, and no real review team. The dashboard lets you make the review decision yourself to try the flow.
+- Profiles, favourites and reviews are saved only in the browser that made them, so other people cannot see them. Passwords are stored as a salted hash, but this is not real account security, and there is no password reset.
+- The visit date on a review is what the visitor enters. Nothing checks it.
+- There is no check that an owner represents the cafe, and no real review team. The dashboard lets you make the review decision yourself to try the flow.
 - An uploaded menu file is not stored, only its name.
 - A group plans on one device. Friends cannot join from their own phones yet.
 - Trip times are estimates from distance, not from a maps service.
@@ -37,6 +43,7 @@ This version has no server.
 | Cafes, areas, events, currency and budget range | `js/data.js` |
 | How each plan ranks cafes | `PURPOSES` in `js/core.js` |
 | Colours and type | the top of `css/style.css` |
+| Profiles, favourites and reviews | `js/profile.js` |
 | Where data is saved | `js/store.js` |
 
 ## Run the tests

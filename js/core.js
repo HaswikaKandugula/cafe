@@ -60,7 +60,12 @@
     const t = now.getHours() * 60 + now.getMinutes(), a = minutesOf(cafe.open), b = minutesOf(cafe.close);
     return a <= b ? t >= a && t <= b : t >= a || t <= b;
   }
-  const suitsDiet = (cafe, diet) => !diet || (cafe.menu || []).some((i) => i.available && i.category !== "Drinks" && i[diet]);
+  // Egg counts as unknown unless the cafe says so, and unknown never passes the "no egg" filter.
+  const DIETS = { "": "Not vegetarian", egg: "Vegetarian, has egg", veg: "Vegetarian, no egg", vegan: "Vegan", unsure: "Vegetarian, ask about egg" };
+  const dietOf = (i) => i.vegan ? "vegan" : !i.vegetarian ? "" : i.egg === true ? "egg" : i.egg === false ? "veg" : "unsure";
+  const fitsDiet = (i, diet) => diet === "vegan" ? !!i.vegan : diet === "eggless" ? ["veg", "vegan"].includes(dietOf(i)) : !!(i.vegetarian || i.vegan);
+  const suitsDiet = (cafe, diet) => !diet || (cafe.menu || []).some((i) => i.available && i.category !== "Drinks" && fitsDiet(i, diet));
+  const dishesFor = (cafe, diet) => cafe.menu.filter((i) => i.available && i.category !== "Drinks" && fitsDiet(i, diet)).map((i) => i.name);
 
   // Looks in the name, area, mood words and menu, so "kulfi" or "quiet" both work.
   function matchesText(cafe, text, areaName = "") {
@@ -133,8 +138,13 @@
   }
   const reachTotal = (days, now, n, what, back = 0) => Array.from({ length: n }, (_, i) => (days[isoDay(addDays(now, -i - back))] || {})[what] || 0).reduce((a, b) => a + b, 0);
 
+  function ratingOf(reviews, cafe) {
+    const own = reviews.filter((r) => r.cafe === cafe);
+    return { count: own.length, average: own.length ? own.reduce((t, r) => t + r.stars, 0) / own.length : null };
+  }
+
   const sameName = (a, b) => { const k = (s) => s.toLowerCase().replace(/^the /, "").replace(/[^\p{L}\p{N}]/gu, ""); return k(a) !== "" && k(a) === k(b); };
 
-  const api = { PURPOSES, FACTS, TRAVEL, distance, travelMinutes, visitCost, scoreCafe, isOpen, suitsDiet, matchesText, reachSeries, reachTotal, search, meet, isoDay, addDays, occurrences, whatsOn, datePosts, sameName };
+  const api = { PURPOSES, FACTS, TRAVEL, distance, travelMinutes, visitCost, scoreCafe, isOpen, suitsDiet, DIETS, dietOf, dishesFor, ratingOf, matchesText, reachSeries, reachTotal, search, meet, isoDay, addDays, occurrences, whatsOn, datePosts, sameName };
   if (typeof module !== "undefined") module.exports = api; else root.CafeCore = api;
 })(this);

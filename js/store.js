@@ -1,7 +1,7 @@
 /* Everything saved by this version stays in this browser. A server would replace this file. */
 (function (root) {
   const D = root.CafeData, C = root.CafeCore, KEY = "cafe-finder-v1";
-  const blank = () => ({ registration: null, posts: [], days: {}, plans: {} });
+  const blank = () => ({ registration: null, posts: [], days: {}, plans: {}, users: [], session: "", reviews: [] });
   let state;
   try { state = { ...blank(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { state = blank(); }
 
@@ -33,7 +33,11 @@
     SCHEMES, toCafe,
     get state() { return state; },
     save,
-    reset() { state = blank(); save(); },
+    reset() { // forgets the owner's cafe, and keeps profiles and other reviews
+      const gone = (id) => id !== "my-cafe";
+      const users = state.users.map((u) => ({ ...u, favourites: u.favourites.filter(gone), visits: Object.fromEntries(Object.entries(u.visits).filter(([id]) => gone(id))) }));
+      state = { ...blank(), users, session: state.session, reviews: state.reviews.filter((r) => gone(r.cafe)) }; save();
+    },
     cafes() {
       const reg = state.registration;
       if (!reg?.published) return D.CAFES; // the approved version stays up while edits are in review

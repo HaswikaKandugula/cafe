@@ -17,10 +17,10 @@
     hill: { name: "Hill View", x: 6.2, y: 2.9 },
   };
 
-  // Menu shorthand: [name, category, price, labels]. v = vegetarian, vg = vegan (also vegetarian).
+  // Menu shorthand: [name, category, price, labels]. v = vegetarian without egg, ve = vegetarian with egg, vg = vegan.
   const menu = (rows) => rows.map(([name, category, price, labels = ""]) => ({
     name, category, price, available: true,
-    vegetarian: /\bvg?\b/.test(labels), vegan: /\bvg\b/.test(labels), allergens: "",
+    vegetarian: !!labels, egg: labels === "ve" || name === "Egg roll", vegan: labels === "vg", allergens: "",
   }));
 
   // Facts run from 1 (poor) to 5 (great). null means nobody has checked yet.
@@ -28,7 +28,7 @@
     { id: "slow-tuesday", name: "Slow Tuesday", area: "college", x: 5.05, y: 0.95, open: "08:00", close: "22:00", minSpend: 150,
       scene: "books", colors: ["#6e5140", "#42251d", "#f0e89f", "#f0f0ee"], moods: ["quiet", "cosy", "bookish"], best: "Best before noon, when the reading tables are empty.",
       facts: { quiet: 5, plugs: 5, wifi: 4, stay: 5, seating: 3, mood: 4, food: 2, speed: 2 }, rules: ["Laptops are welcome all day", "Take calls outside", "Share the big table when it is busy"], updated: 6,
-      menu: menu([["Filter coffee", "Drinks", 70, "v"], ["Pour-over", "Drinks", 160, "vg"], ["Masala chai", "Drinks", 50, "v"], ["Banana bread", "Snacks", 110, "v"], ["Hummus toast", "Snacks", 150, "vg"], ["Lemon tart", "Desserts", 140, "v"]]) },
+      menu: menu([["Filter coffee", "Drinks", 70, "v"], ["Pour-over", "Drinks", 160, "vg"], ["Masala chai", "Drinks", 50, "v"], ["Banana bread", "Snacks", 110, "ve"], ["Hummus toast", "Snacks", 150, "vg"], ["Lemon tart", "Desserts", 140, "ve"]]) },
     { id: "platform-9", name: "Platform Nine", area: "station", x: 2.15, y: 3.7, open: "06:00", close: "23:00", minSpend: 0,
       scene: "counter", colors: ["#fb4d00", "#42251d", "#f0e89f", "#ffffff"], moods: ["lively", "quick", "classic"], best: "Best when you have ten minutes and a train to catch.",
       facts: { quiet: 1, plugs: 2, wifi: 2, stay: 1, seating: 2, mood: 2, food: 4, speed: 5 }, rules: ["Order and pay at the counter", "No laptops before 10 am"], updated: 2,
@@ -36,7 +36,7 @@
     { id: "marigold-court", name: "Marigold Court", area: "gardens", x: 4.75, y: 3.55, open: "09:00", close: "23:00", minSpend: 200,
       scene: "garden", colors: ["#d2e8ff", "#42251d", "#f0e89f", "#ffffff"], moods: ["romantic", "sunny", "leafy"], best: "Best in the hour before sunset, under the big tree.",
       facts: { quiet: 4, plugs: 1, wifi: 2, stay: 4, seating: 4, mood: 5, food: 4, speed: 2 }, rules: ["Dogs are welcome in the garden", "Close the gate behind you"], updated: 11,
-      menu: menu([["Rose latte", "Drinks", 180, "v"], ["Cold brew", "Drinks", 170, "vg"], ["Mushroom crostini", "Snacks", 220, "v"], ["Pesto pasta", "Meals", 340, "v"], ["Roast chicken", "Meals", 390], ["Saffron cheesecake", "Desserts", 230, "v"]]) },
+      menu: menu([["Rose latte", "Drinks", 180, "v"], ["Cold brew", "Drinks", 170, "vg"], ["Mushroom crostini", "Snacks", 220, "v"], ["Pesto pasta", "Meals", 340, "v"], ["Roast chicken", "Meals", 390], ["Saffron cheesecake", "Desserts", 230, "ve"]]) },
     { id: "loud-kettle", name: "The Loud Kettle", area: "market", x: 3.5, y: 2.15, open: "10:00", close: "23:30", minSpend: 0,
       scene: "street", colors: ["#f0e89f", "#42251d", "#fb4d00", "#ffffff"], moods: ["lively", "artsy", "colourful"], best: "Best on a Friday evening with four friends and one big table.",
       facts: { quiet: 1, plugs: 2, wifi: 3, stay: 3, seating: 5, mood: 4, food: 5, speed: 3 }, rules: ["Groups of six or more, call ahead", "No laptops after 6 pm"], updated: 4,
@@ -44,19 +44,19 @@
     { id: "north-window", name: "North Window", area: "lake", x: 1.3, y: 1.6, open: "07:30", close: "21:00", minSpend: 100,
       scene: "window", colors: ["#f0f0ee", "#42251d", "#fb4d00", "#d2e8ff"], moods: ["quiet", "airy", "minimal"], best: "Best on a grey morning, facing the water.",
       facts: { quiet: 5, plugs: 3, wifi: 5, stay: 4, seating: 2, mood: 4, food: 2, speed: 3 }, rules: ["Keep voices low by the window", "Laptops are welcome"], updated: 9,
-      menu: menu([["Americano", "Drinks", 120, "vg"], ["Oat flat white", "Drinks", 190, "vg"], ["Almond croissant", "Snacks", 160, "v"], ["Seed crackers", "Snacks", 120, "vg"], ["Dark chocolate pot", "Desserts", 170, "v"]]) },
+      menu: menu([["Americano", "Drinks", 120, "vg"], ["Oat flat white", "Drinks", 190, "vg"], ["Almond croissant", "Snacks", 160, "ve"], ["Seed crackers", "Snacks", 120, "vg"], ["Dark chocolate pot", "Desserts", 170, "v"]]) },
     { id: "terrace-club", name: "Terrace Tea Club", area: "hill", x: 6.35, y: 2.6, open: "15:00", close: "23:59", minSpend: 250,
       scene: "rooftop", colors: ["#42251d", "#22110c", "#f0e89f", "#c2a98a"], moods: ["romantic", "breezy", "starlit"], best: "Best after dark, when the town lights come on.",
       facts: { quiet: 3, plugs: 1, wifi: null, stay: 4, seating: 4, mood: 5, food: 3, speed: 2 }, rules: ["The roof closes when it rains", "No laptops after dark"], updated: 20,
-      menu: menu([["Kashmiri kahwa", "Drinks", 150, "vg"], ["Iced hibiscus", "Drinks", 160, "vg"], ["Paneer skewers", "Snacks", 260, "v"], ["Flatbread", "Meals", 320, "v"], ["Honey cake", "Desserts", 210, "v"]]) },
+      menu: menu([["Kashmiri kahwa", "Drinks", 150, "vg"], ["Iced hibiscus", "Drinks", 160, "vg"], ["Paneer skewers", "Snacks", 260, "v"], ["Flatbread", "Meals", 320, "v"], ["Honey cake", "Desserts", 210, "ve"]]) },
     { id: "third-shift", name: "Third Shift", area: "college", x: 5.6, y: 1.5, open: "00:00", close: "23:59", minSpend: 80,
       scene: "counter", colors: ["#d2e8ff", "#42251d", "#fb4d00", "#ffffff"], moods: ["studious", "bright", "late-night"], best: "Best the night before an exam.",
       facts: { quiet: 3, plugs: 5, wifi: 5, stay: 5, seating: 5, mood: 2, food: 3, speed: 4 }, rules: ["Stay as long as you like", "Order something every three hours"], updated: 3,
-      menu: menu([["Double espresso", "Drinks", 80, "vg"], ["Bottomless filter coffee", "Drinks", 120, "v"], ["Maggi", "Snacks", 70, "v"], ["Grilled sandwich", "Snacks", 100, "v"], ["Rajma bowl", "Meals", 150, "vg"], ["Brownie", "Desserts", 90, "v"]]) },
+      menu: menu([["Double espresso", "Drinks", 80, "vg"], ["Bottomless filter coffee", "Drinks", 120, "v"], ["Maggi", "Snacks", 70, "v"], ["Grilled sandwich", "Snacks", 100, "v"], ["Rajma bowl", "Meals", 150, "vg"], ["Brownie", "Desserts", 90, "ve"]]) },
     { id: "paper-boat", name: "Paper Boat Rooms", area: "lake", x: 1.75, y: 0.95, open: "09:00", close: "20:00", minSpend: 120,
       scene: "window", colors: ["#c2a98a", "#42251d", "#fb4d00", "#d2e8ff"], moods: ["cosy", "artsy", "quiet"], best: "Best on a slow Sunday with a sketchbook.",
       facts: { quiet: 4, plugs: 2, wifi: null, stay: 5, seating: 3, mood: 5, food: 3, speed: 2 }, rules: ["Take a book, leave a book", "No laptops on weekends"], updated: 15,
-      menu: menu([["Cocoa", "Drinks", 140, "v"], ["Lemongrass tea", "Drinks", 90, "vg"], ["Cheese scone", "Snacks", 120, "v"], ["Soup and bread", "Meals", 220, "v"], ["Plum cake", "Desserts", 130, "v"]]) },
+      menu: menu([["Cocoa", "Drinks", 140, "v"], ["Lemongrass tea", "Drinks", 90, "vg"], ["Cheese scone", "Snacks", 120, "v"], ["Soup and bread", "Meals", 220, "v"], ["Plum cake", "Desserts", 130, "ve"], ["Berry waffle", "Desserts", 160, "ve"]]) },
     { id: "brass-tumbler", name: "Brass Tumbler", area: "market", x: 3.0, y: 2.65, open: "06:30", close: "21:30", minSpend: 0,
       scene: "street", colors: ["#fb4d00", "#6e5140", "#f0e89f", "#ffffff"], moods: ["classic", "quick", "sunny"], best: "Best at seven in the morning, standing at the counter.",
       facts: { quiet: 2, plugs: 1, wifi: 1, stay: 2, seating: 3, mood: 3, food: 5, speed: 5 }, rules: ["Stand at the counter for the fastest service", "Cash or phone payment"], updated: 5,
@@ -64,15 +64,15 @@
     { id: "fern-and-ledger", name: "Fern & Ledger", area: "gardens", x: 4.2, y: 4.05, open: "08:00", close: "20:00", minSpend: 200,
       scene: "garden", colors: ["#f0e89f", "#6e5140", "#fb4d00", "#ffffff"], moods: ["leafy", "quiet", "airy"], best: "Best for a call from the glass room at the back.",
       facts: { quiet: 5, plugs: 4, wifi: 5, stay: 3, seating: 3, mood: 3, food: 3, speed: 4 }, rules: ["Take calls in the glass room", "Laptops are welcome on weekdays"], updated: 8,
-      menu: menu([["Cappuccino", "Drinks", 170, "v"], ["Green juice", "Drinks", 190, "vg"], ["Avocado toast", "Snacks", 260, "vg"], ["Grain bowl", "Meals", 320, "vg"], ["Carrot cake", "Desserts", 190, "v"]]) },
+      menu: menu([["Cappuccino", "Drinks", 170, "v"], ["Green juice", "Drinks", 190, "vg"], ["Avocado toast", "Snacks", 260, "vg"], ["Grain bowl", "Meals", 320, "vg"], ["Carrot cake", "Desserts", 190, "ve"]]) },
     { id: "last-page", name: "The Last Page", area: "hill", x: 6.0, y: 3.25, open: "10:00", close: "22:00", minSpend: 100,
       scene: "books", colors: ["#42251d", "#22110c", "#fb4d00", "#c2a98a"], moods: ["bookish", "cosy", "romantic"], best: "Best in the rain, in the corner by the lamp.",
       facts: { quiet: 4, plugs: 3, wifi: 3, stay: 5, seating: 2, mood: 5, food: 2, speed: 2 }, rules: ["Read anything on the shelves", "Phones on silent"], updated: 12,
-      menu: menu([["Cinnamon latte", "Drinks", 150, "v"], ["Assam tea", "Drinks", 80, "v"], ["Garlic toast", "Snacks", 110, "v"], ["Tomato tartine", "Snacks", 140, "vg"], ["Sticky pudding", "Desserts", 160, "v"]]) },
+      menu: menu([["Cinnamon latte", "Drinks", 150, "v"], ["Assam tea", "Drinks", 80, "v"], ["Garlic toast", "Snacks", 110, "v"], ["Tomato tartine", "Snacks", 140, "vg"], ["Sticky pudding", "Desserts", 160, "ve"]]) },
     { id: "signal-house", name: "Signal House", area: "station", x: 1.6, y: 4.2, open: "08:00", close: "22:30", minSpend: 0,
       scene: "rooftop", colors: ["#c2a98a", "#42251d", "#f0e89f", "#ffffff"], moods: ["breezy", "lively", "colourful"], best: "Best for watching the evening trains go by.",
       facts: { quiet: 2, plugs: 3, wifi: 4, stay: 4, seating: 5, mood: 4, food: 4, speed: 3 }, rules: ["Children are welcome", "Groups can push tables together"], updated: 7,
-      menu: menu([["Cold coffee", "Drinks", 110, "v"], ["Lime soda", "Drinks", 60, "vg"], ["Corn chaat", "Snacks", 90, "vg"], ["Paneer burger", "Meals", 180, "v"], ["Fish burger", "Meals", 210], ["Jalebi", "Desserts", 70, "v"]]) },
+      menu: menu([["Cold coffee", "Drinks", 110, "v"], ["Lime soda", "Drinks", 60, "vg"], ["Corn chaat", "Snacks", 90, "vg"], ["Paneer burger", "Meals", 180, "v"], ["Fish burger", "Meals", 210], ["Jalebi", "Desserts", 70, "v"], ["Eggless waffle", "Desserts", 130, "v"]]) },
   ];
 
   // days: 0 = Sunday. inDays: a one-off date counted from today. untilInDays: last day of an offer.

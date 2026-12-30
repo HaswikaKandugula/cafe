@@ -39,21 +39,23 @@
     const checked = new Date(C.addDays(now, -c.updated)).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
     const kinds = ["Drinks", "Snacks", "Meals", "Desserts"].filter((k) => c.menu.some((i) => i.category === k));
     main.innerHTML = `<article class="cafe"><div class="cafe-head"><div class="cafe-pic">${picture(c, `${c.name}: ${list(c.moods)}`)}</div>
-        <div><h1>${esc(c.name)}</h1><p class="lead">${esc(c.best)}</p>
+        <div><h1>${esc(c.name)}</h1><p class="lead">${esc(c.best)}</p><p>${root.CafeProfile.ratingText(c.id)}</p>
         <p class="chips">${c.moods.map((m) => `<a class="chip" href="#/postcards?mood=${esc(m)}">${esc(m)}</a>`).join("")}</p>
         <dl class="plain"><div><dt>Where</dt><dd>${esc(c.address ? `${c.address}, ` : "")}${esc(AREAS[c.area].name)}</dd></div><div><dt>Hours</dt><dd>${esc(hours(c))}. ${esc(openText(c, now))}.</dd></div></dl>
-        <p class="actions"><a class="button" href="#/postcards/${esc(c.id)}">Send a postcard</a>${c.facts.quiet ? ` <button type="button" class="button second" id="listen" aria-pressed="false">Hear how loud it is</button>` : ""}</p>
+        <p class="actions">${root.CafeProfile.heart(c, true)} <a class="button" href="#/postcards/${esc(c.id)}">Send a postcard</a>${c.facts.quiet ? ` <button type="button" class="button second" id="listen" aria-pressed="false">Hear how loud it is</button>` : ""}</p>
         <p class="note" id="listen-note" hidden>A made-up murmur set to this cafe's noise rating, not a recording.</p></div></div>
       <section><div class="section-head"><h2>On the menu</h2><button type="button" class="quiet" id="print">Print the menu</button></div>
         ${c.menu.length ? `<div class="pills" role="group" aria-label="Menu sections" id="kinds"></div><div class="table-wrap"><table class="menu"><thead><tr><th>Item</th><th>Section</th><th>Suits</th><th class="num">Price</th></tr></thead><tbody id="menu-rows"></tbody></table></div><p class="note">Prices last updated ${esc(checked)}.</p>` : "<p>This cafe's menu is being typed up.</p>"}</section>
       <div class="cafe-body"><section class="cost"><h2>What a visit costs</h2>${cost ? `<p class="price">${money(cost.total)}</p><p>A typical visit to ${esc(C.PURPOSES[purpose].phrase)}: ${esc(list(cost.parts.map((p) => `${p.count} ${p.category.toLowerCase().slice(0, p.count > 1 ? undefined : -1)} at about ${money(p.each)}`)))}.${cost.usesMinimum ? ` The cafe has a minimum spend of ${money(c.minSpend)}, so that is used.` : ""}</p>` : "<p>Not known yet, because there are no menu prices.</p>"}
         ${c.rules?.length ? `<h2>House rules</h2><ul class="rules">${c.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</section>
       <section><h2>Good to know</h2><dl class="plain">${Object.entries(C.FACTS).map(([k, f]) => `<div><dt>${f.name}</dt><dd>${c.facts[k] == null ? "Not known yet" : f.levels[c.facts[k] - 1]}</dd></div>`).join("")}</dl></section></div>
-      <section><h2>On this week</h2>${posts.length ? `<ul class="posts">${posts.map((o) => postRow(o)).join("")}</ul>` : "<p>Nothing is planned this week.</p>"}</section></article>`;
+      <section><h2>On this week</h2>${posts.length ? `<ul class="posts">${posts.map((o) => postRow(o)).join("")}</ul>` : "<p>Nothing is planned this week.</p>"}</section>
+      <section class="reviews dark" id="reviews"></section></article>`;
+    root.CafeProfile.reviews(document.getElementById("reviews"), c, () => { const y = scrollY; cafe(main, id); scrollTo(0, y); });
     let kind = "";
     const drawMenu = () => {
       redraw(document.getElementById("kinds"), ["", ...kinds].map((k) => `<button type="button" id="kind-${k || "all"}" data-kind="${k}" aria-pressed="${k === kind}">${k || "All"}</button>`).join(""));
-      document.getElementById("menu-rows").innerHTML = kinds.flatMap((k) => c.menu.filter((i) => i.category === k && (!kind || k === kind))).map((i) => `<tr class="${i.available ? "" : "off"}"><th scope="row">${esc(i.name)}${i.allergens ? `<small>Contains ${esc(i.allergens)}</small>` : ""}</th><td>${esc(i.category)}</td><td>${i.vegan ? "Vegan" : i.vegetarian ? "Vegetarian" : ""}</td><td class="num">${i.available ? money(i.price) : "Not available"}</td></tr>`).join("");
+      document.getElementById("menu-rows").innerHTML = kinds.flatMap((k) => c.menu.filter((i) => i.category === k && (!kind || k === kind))).map((i) => `<tr class="${i.available ? "" : "off"}"><th scope="row">${esc(i.name)}${i.allergens ? `<small>Contains ${esc(i.allergens)}</small>` : ""}</th><td>${esc(i.category)}</td><td>${C.dietOf(i) ? C.DIETS[C.dietOf(i)] : ""}</td><td class="num">${i.available ? money(i.price) : "Not available"}</td></tr>`).join("");
     };
     if (c.menu.length) { drawMenu(); document.getElementById("kinds").addEventListener("click", (e) => { if (e.target.dataset.kind != null) { kind = e.target.dataset.kind; drawMenu(); } }); }
     document.getElementById("print").addEventListener("click", () => window.print());

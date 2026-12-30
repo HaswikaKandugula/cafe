@@ -103,10 +103,11 @@
     const draw = () => redraw(box, `<ul class="items">${r.menu.map((i, n) => `<li><label>Item <input id="i${n}" data-n="${n}" name="name" maxlength="50" value="${esc(i.name)}"></label>
         <label>Category <select data-n="${n}" id="c${n}" name="category">${options(CATEGORIES.map((c) => [c, c]), i.category)}</select></label>
         <label>Price (${D.SETTINGS.currency}) <input type="number" min="1" data-n="${n}" id="p${n}" name="price" value="${esc(i.price)}"></label>
+        <label>Suits <select data-n="${n}" id="s${n}" name="suits">${options(Object.entries(C.DIETS).filter(([k]) => k !== "unsure" || C.dietOf(i) === "unsure"), C.dietOf(i))}</select></label>
         <label>Allergens <input data-n="${n}" id="g${n}" name="allergens" maxlength="60" placeholder="nuts, milk" value="${esc(i.allergens)}"></label>
-        <span class="checks"><label><input type="checkbox" data-n="${n}" name="vegetarian"${i.vegetarian ? " checked" : ""}> Vegetarian</label><label><input type="checkbox" data-n="${n}" name="vegan"${i.vegan ? " checked" : ""}> Vegan</label><label><input type="checkbox" data-n="${n}" name="available"${i.available ? " checked" : ""}> Available</label></span>
+        <span class="checks"><label><input type="checkbox" data-n="${n}" name="available"${i.available ? " checked" : ""}> Available</label></span>
         <button type="button" class="quiet" data-drop="${n}" aria-label="Remove ${esc(i.name || "this item")}">Remove</button></li>`).join("")}</ul><button type="button" class="button second" id="add-item">Add an item</button>`);
-    box.oninput = (e) => { const t = e.target, i = r.menu[t.dataset.n]; if (!i) return; i[t.name] = t.type === "checkbox" ? t.checked : t.value; if (t.name === "vegan" && t.checked) { i.vegetarian = true; box.querySelector(`[data-n="${t.dataset.n}"][name=vegetarian]`).checked = true; } changed(); };
+    box.oninput = (e) => { const t = e.target, i = r.menu[t.dataset.n]; if (!i) return; if (t.name === "suits") { i.vegan = t.value === "vegan"; i.vegetarian = t.value !== ""; i.egg = t.value === "egg" ? true : t.value === "unsure" || !t.value ? undefined : false; } else i[t.name] = t.type === "checkbox" ? t.checked : t.value; changed(); };
     box.onclick = (e) => { if (e.target.id === "add-item") { r.menu.push(newItem()); draw(); document.getElementById(`i${r.menu.length - 1}`).focus(); changed(); } else if (e.target.dataset.drop) { r.menu.splice(Number(e.target.dataset.drop), 1); if (!r.menu.length) r.menu.push(newItem()); draw(); changed(); } };
     draw();
   }
