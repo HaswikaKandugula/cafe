@@ -46,7 +46,7 @@
         <p class="note" id="listen-note" hidden>A made-up murmur set to this cafe's noise rating, not a recording.</p></div></div>
       <section><div class="section-head"><h2>On the menu</h2><button type="button" class="quiet" id="print">Print the menu</button></div>
         ${c.menu.length ? `<div class="pills" role="group" aria-label="Menu sections" id="kinds"></div><div class="table-wrap"><table class="menu"><thead><tr><th>Item</th><th>Section</th><th>Suits</th><th class="num">Price</th></tr></thead><tbody id="menu-rows"></tbody></table></div><p class="note">Prices last updated ${esc(checked)}.</p>` : "<p>This cafe's menu is being typed up.</p>"}</section>
-      <div class="cafe-body"><section class="cost"><h2>What a visit costs</h2>${cost ? `<p class="price">${money(cost.total)}</p><p>A typical visit to ${esc(C.PURPOSES[purpose].phrase)}: ${esc(list(cost.parts.map((p) => `${p.count} ${p.category.toLowerCase().slice(0, p.count > 1 ? undefined : -1)} at about ${money(p.each)}`)))}.${cost.usesMinimum ? ` The cafe has a minimum spend of ${money(c.minSpend)}, so that is used.` : ""}</p>` : "<p>Not known yet, because there are no menu prices.</p>"}
+      <div class="cafe-body"><section class="cost dark"><h2>What a visit costs</h2>${cost ? `<p class="price">${money(cost.total)}</p><p>A typical visit to ${esc(C.PURPOSES[purpose].phrase)}: ${esc(list(cost.parts.map((p) => `${p.count} ${p.category.toLowerCase().slice(0, p.count > 1 ? undefined : -1)} at about ${money(p.each)}`)))}.${cost.usesMinimum ? ` The cafe has a minimum spend of ${money(c.minSpend)}, so that is used.` : ""}</p>` : "<p>Not known yet, because there are no menu prices.</p>"}
         ${c.rules?.length ? `<h2>House rules</h2><ul class="rules">${c.rules.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : ""}</section>
       <section><h2>Good to know</h2><dl class="plain">${Object.entries(C.FACTS).map(([k, f]) => `<div><dt>${f.name}</dt><dd>${c.facts[k] == null ? "Not known yet" : f.levels[c.facts[k] - 1]}</dd></div>`).join("")}</dl></section></div>
       <section><h2>On this week</h2>${posts.length ? `<ul class="posts">${posts.map((o) => postRow(o)).join("")}</ul>` : "<p>Nothing is planned this week.</p>"}</section>
@@ -188,10 +188,10 @@
     const img = new Image();
     img.src = c.photo || "data:image/svg+xml;charset=utf-8," + encodeURIComponent(Scenes.draw(c).replace("<svg ", '<svg width="1200" height="800" '));
     try { await img.decode(); } catch { return toast("The picture could not be made. Try copying the link."); }
-    g.fillStyle = "#fff"; g.fillRect(0, 0, 1200, canvas.height);
+    g.fillStyle = "#fcffe3"; g.fillRect(0, 0, 1200, canvas.height);
     const s = Math.max(1140 / img.width, 760 / img.height), w = 1140 / s, h = 760 / s;
     g.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 30, 30, 1140, 760);
-    g.fillStyle = "#42251d"; g.font = "84px 'Instrument Serif'"; g.fillText(c.name, 40, 890, 1120);
+    g.fillStyle = "#80002a"; g.font = "84px 'Instrument Serif'"; g.fillText(c.name, 40, 890, 1120);
     g.font = "36px 'Instrument Sans'"; g.fillText(`${list(c.moods)}. ${AREAS[c.area].name}.`, 40, 950, 1120);
     if (message) { let line = "", y = 1020; for (const word of message.split(/\s+/)) { if (g.measureText(line + word).width > 1100) { g.fillText(line, 40, y, 1120); y += 46; line = ""; } line += word + " "; } g.fillText(line, 40, y, 1120); }
     canvas.toBlob((blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${c.id}-postcard.png`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); toast("Image downloaded"); if (c.mine) S.count("cards"); });

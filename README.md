@@ -42,7 +42,7 @@ This version has no server.
 | --- | --- |
 | Cafes, areas, events, currency and budget range | `js/data.js` |
 | How each plan ranks cafes | `PURPOSES` in `js/core.js` |
-| Colours and type | the top of `css/style.css` |
+| Colours and type | the six colours at the top of `css/style.css`, and the drawing colours in `js/data.js`, `js/store.js` and `js/home.js` |
 | Profiles, favourites and reviews | `js/profile.js` |
 | Where data is saved | `js/store.js` |
 

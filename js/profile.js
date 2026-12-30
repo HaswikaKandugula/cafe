@@ -109,8 +109,8 @@
     const been = Object.entries(u.visits).filter(([id, d]) => d.length && S.cafe(id)).sort((a, b) => b[1].length - a[1].length);
     main.innerHTML = `<div class="section-head"><h1>${esc(u.name)}</h1><button type="button" class="button second" id="logout">Log out</button></div>
       <p class="lead">Profile created ${day(u.joined)}. <a href="#/favourites">See my favourites (${u.favourites.filter((id) => S.cafe(id)).length})</a></p>
-      <div class="cafe-body"><section class="cost"><h2>My visits</h2>${been.length ? `<ul class="rules">${been.map(([id, d]) => `<li><a href="#/cafe/${esc(id)}">${esc(S.cafe(id).name)}</a>, ${times(d.length)}</li>`).join("")}</ul>` : "<p>Visits you mark or review show up here.</p>"}</section>
-      <section class="panel-sky"><h2>My reviews</h2>${mine.length ? `<ul class="rules">${mine.map((r) => `<li><a href="#/cafe/${esc(r.cafe)}">${esc(S.cafe(r.cafe).name)}</a> ${stars(r.stars)}${r.text ? `<br>${esc(r.text)}` : ""}</li>`).join("")}</ul>` : "<p>After a visit, open the cafe's page to leave a review.</p>"}</section></div>
+      <div class="cafe-body"><section class="cost dark"><h2>My visits</h2>${been.length ? `<ul class="rules">${been.map(([id, d]) => `<li><a href="#/cafe/${esc(id)}">${esc(S.cafe(id).name)}</a>, ${times(d.length)}</li>`).join("")}</ul>` : "<p>Visits you mark or review show up here.</p>"}</section>
+      <section class="panel-dark dark"><h2>My reviews</h2>${mine.length ? `<ul class="rules">${mine.map((r) => `<li><a href="#/cafe/${esc(r.cafe)}">${esc(S.cafe(r.cafe).name)}</a> ${stars(r.stars)}${r.text ? `<br>${esc(r.text)}` : ""}</li>`).join("")}</ul>` : "<p>After a visit, open the cafe's page to leave a review.</p>"}</section></div>
       <p class="note">${HERE}</p><p><button type="button" class="quiet" id="remove-profile">Delete my profile</button></p><div id="sure" aria-live="polite"></div>`;
     const leave = (text) => { S.state.session = ""; S.save(); header(); location.hash = "#/"; toast(text); };
     $("logout").addEventListener("click", () => leave("Logged out"));

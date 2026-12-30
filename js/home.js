@@ -6,18 +6,18 @@
   function home(main) {
     const now = new Date(), cafes = S.cafes(), origin = AREAS[query.area];
     const on = C.whatsOn(S.posts(now), cafes, { origin, now }).filter((o) => !o.post.cancelled).slice(0, 5);
-    main.innerHTML = `<section class="hero"><div class="hero-art">${Scenes.draw({ scene: "counter", colors: ["#5d3a2e", "#2a1610", "#f0e89f", "#6e5140"] })}</div>
+    main.innerHTML = `<section class="hero"><div class="hero-art">${Scenes.banner(["#d96076", "#80002a", "#b32b48", "#fff3c6", "#fcffe3"])}</div>
         <div class="hero-text"><p>Tell it your plan, your budget and who's coming.<br>It finds the cafe.</p><a class="button butter" href="#/find">Open the map</a></div>
         <h1 aria-label="Cafe finder"><svg viewBox="0 0 1000 190" aria-hidden="true"><text x="500" y="172" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">CAFE FINDER</text></svg></h1></section>
-      <section class="wide on-sky"><h2>What are you going out for?</h2><ul class="plans">${Object.entries(C.PURPOSES).map(([k, p]) => {
+      <section class="wide on-peach"><h2>What are you going out for?</h2><ul class="plans">${Object.entries(C.PURPOSES).map(([k, p]) => {
         const best = C.search(cafes, { purpose: k, origin, budget: SETTINGS.budget.max, now }).results[0];
         return `<li><a href="#/find?plan=${k}"><strong>${esc(p.name)}</strong>${best ? `<span>${esc(best.cafe.name)}, ${esc(AREAS[best.cafe.area].name)}</span><span>${best.cost ? `about ${money(best.cost.total)}` : ""}</span>` : ""}</a></li>`;
       }).join("")}</ul></section>
-      <section class="on-butter wide quote"><p>Two friends across town from each other should both have an easy trip.</p><a class="button" href="#/meet">Meet in the middle</a></section>
-      <section class="wide on-sand"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
+      <section class="on-rose wide quote"><p>Two friends across town from each other should both have an easy trip.</p><a class="button" href="#/meet">Meet in the middle</a></section>
+      <section class="wide on-cream"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
       <section class="dark strip-band"><div class="section-head"><h2>Postcards</h2><a href="#/postcards">Browse by mood</a></div>
       <div class="strip" tabindex="0" role="region" aria-label="Cafe postcards">${cafes.slice(0, 8).map((c) => `<a class="postcard" href="#/postcards/${esc(c.id)}"><span class="art">${picture(c)}</span><span class="caption"><strong>${esc(c.name)}</strong><span>${esc(U.list(c.moods))}</span></span></a>`).join("")}</div></section>
-      <section class="on-sky wide owners"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;
+      <section class="dark on-crimson wide owners"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;
   }
 
   /* ---------- map search ---------- */

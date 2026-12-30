@@ -69,7 +69,7 @@
   /* ---------- overview ---------- */
   function overview(el, x, base) {
     const total = (k, back = 0) => C.reachTotal(x.days, x.now, range, k, back), before = range === 7 ? "the week before" : "the 30 days before";
-    const card = (k, name) => { const n = total(k), was = total(k, range), pct = was ? Math.round((n - was) / was * 100) : null; return `<div class="kpi"><h2>${name}</h2><p class="figure">${n.toLocaleString()}</p><p class="change">${pct == null ? "Nothing to compare yet" : pct === 0 ? `Same as ${before}` : `<strong>${pct > 0 ? "Up" : "Down"} ${Math.abs(pct)}%</strong> on ${before}`}</p></div>`; };
+    const card = (k, name) => { const n = total(k), was = total(k, range), pct = was ? Math.round((n - was) / was * 100) : null; return `<div class="kpi dark"><h2>${name}</h2><p class="figure">${n.toLocaleString()}</p><p class="change">${pct == null ? "Nothing to compare yet" : pct === 0 ? `Same as ${before}` : `<strong>${pct > 0 ? "Up" : "Down"} ${Math.abs(pct)}%</strong> on ${before}`}</p></div>`; };
     const plans = Object.entries(x.plans).sort((a, b) => b[1] - a[1]).slice(0, 4), all = Object.values(x.plans).reduce((a, b) => a + b, 0);
     const rows = upcoming(x).slice(0, 4);
     el.innerHTML = `<div class="desk-head"><h1>Overview</h1><div class="actions">${U.segments("range", [["7", "Last 7 days"], ["30", "Last 30 days"]], String(range), "Period")}<a class="button" href="${base}/posts">Post something</a></div></div>

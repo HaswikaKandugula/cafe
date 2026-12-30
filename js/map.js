@@ -6,7 +6,7 @@
 
   let streets = "";
   for (let i = -26; i < 40; i++) streets += `M${i * 46} -900L${i * 46 + 260} 1500M-900 ${i * 46}L1700 ${i * 46 - 380}`;
-  const TOWN = `<path class="land" d="M-1500-1500h3800v3600h-3800z"/><path class="street" d="${streets}"/>
+  const TOWN = `<defs><pattern id="trees" width="16" height="16" patternUnits="userSpaceOnUse"><path class="grove" d="M0 0h16v16h-16z"/><circle class="tree" cx="4" cy="4" r="2.600"/><circle class="tree" cx="12" cy="12" r="2.600"/></pattern></defs><path class="land" d="M-1500-1500h3800v3600h-3800z"/><path class="street" d="${streets}"/>
     <path class="green" d="M452 400q56-44 124-8t44 92l-40 60-104 6q-60-70-24-150z"/><path class="green" d="M646 170q60-46 150-10l90 80-40 130q-120 10-170-30-60-90-30-170z"/><path class="green" d="M250-160q110-40 170 30t-20 130-160-20-10-140z"/>
     <path class="river" d="M-120 250C40 330 20 440 90 560S130 800 200 1300"/><path class="water" d="M-1500-300h1510q90 160 82 280t-30 190q-24 150-130 220t-260 60h-1172z"/>
     <path class="road" d="M-400 520q300-110 470-190t310-90 380-160 700-160M190 1300q-10-600 0-760 20-190 150-290t60-240-40-700M330 240q90 120 180 150t230 20 700-60"/>

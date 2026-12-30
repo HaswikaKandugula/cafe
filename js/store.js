@@ -23,10 +23,10 @@
     };
   }
   const SCHEMES = {
-    marigold: { name: "Butter", colors: ["#f0e89f", "#42251d", "#fb4d00", "#ffffff"] },
-    plum: { name: "Roast", colors: ["#6e5140", "#42251d", "#f0e89f", "#f0f0ee"] },
-    lake: { name: "Sky", colors: ["#d2e8ff", "#42251d", "#fb4d00", "#ffffff"] },
-    leaf: { name: "Orange", colors: ["#fb4d00", "#42251d", "#f0e89f", "#ffffff"] },
+    marigold: { name: "Peach", colors: ["#fff3c6", "#80002a", "#d96076", "#fcffe3", "#b32b48"] },
+    plum: { name: "Crimson", colors: ["#b32b48", "#80002a", "#fff3c6", "#fcffe3", "#d96076"] },
+    lake: { name: "Rose", colors: ["#d96076", "#80002a", "#b32b48", "#fcffe3", "#fff3c6"] },
+    leaf: { name: "Ivory", colors: ["#fcffe3", "#80002a", "#b32b48", "#fff3c6", "#d96076"] },
   };
 
   root.CafeStore = {
