@@ -6,7 +6,7 @@
   function home(main) {
     const now = new Date(), origin = AREAS[query.area];
     const on = C.whatsOn(S.posts(now), S.cafes(), { origin, now }).filter((o) => !o.post.cancelled).slice(0, 4);
-    main.innerHTML = `<h1 class="visually-hidden">Cafe finder</h1><div id="pour"></div>
+    main.innerHTML = `<h1 class="visually-hidden">CafeSeek</h1><div id="pour"></div>
       <section class="wide on-rose meet-band"><h2>Meeting friends?</h2><p>Add where everyone starts and find the cafe that is fairest for all of you.</p><p><a class="button" href="#/meet">Find a fair cafe</a></p></section>
       <section class="wide on-cream"><div class="section-head"><h2>On this week</h2><a href="#/whats-on">See everything that's on</a></div><ul class="posts">${on.map((o) => postRow(o, true)).join("")}</ul></section>
       <section class="dark on-crimson wide owners"><h2>Run a cafe?</h2><p>Add your cafe and menu, then post your own events and offers.</p><p><a class="button" href="#/join">Register your cafe</a> <a class="button second" href="#/dashboard/sample">See a sample dashboard</a></p></section>`;

@@ -85,7 +85,7 @@
       svg.innerHTML = `<defs><clipPath id="round"><circle r="238"/></clipPath><clipPath id="frame"><rect x="-134" y="-94" width="268" height="188" rx="16"/></clipPath></defs>
         <path d="M${x0 - 50} ${top - 50}h${W + 100}v${H + 100}h-${W + 100}z" fill="${R2}"/>
         <g id="bar" aria-hidden="true"><g transform="translate(${mid - 580 * k} ${top}) scale(${k})">${Scenes.banner([R, B, R2, P, I]).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></g>
-        <g id="floor" aria-hidden="true"><path d="M${x0 - 50} ${top + art}h${W + 100}v${H}h-${W + 100}z" fill="${B}"/><text class="pt" x="${tall ? 20 : x0 + 40}" y="${tall ? top + art + 128 : top + art + (H - art) * 0.62}" font-size="${tall ? 130 : 200}" textLength="${tall ? 580 : Math.min(880, W * 0.6)}" lengthAdjust="spacingAndGlyphs" fill="${Y}">CAFE FINDER</text></g>
+        <g id="floor" aria-hidden="true"><path d="M${x0 - 50} ${top + art}h${W + 100}v${H}h-${W + 100}z" fill="${B}"/><text class="pt" x="${tall ? 20 : x0 + 40}" y="${tall ? top + art + 128 : top + art + (H - art) * 0.62}" font-size="${tall ? 130 : 200}" textLength="${tall ? 580 : Math.min(880, W * 0.6)}" lengthAdjust="spacingAndGlyphs" fill="${Y}">CAFESEEK</text></g>
         <circle id="page" fill="${P}"/>
         <g aria-hidden="true">${[1, 2, 3, "4a", "4b", "4c", "4d"].map((n) => `<path id="s${n}" class="coffee"/>`).join("")}</g>
         ${spots.map((p, i) => `<g id="g${i}" transform="translate(${p.x} ${p.y}) scale(${p.s})"><path id="p${i}" fill="${B}"/><clipPath id="k${i}"><path id="kp${i}"/></clipPath><g clip-path="url(#k${i})"><g id="live${i}">${[dial, town, gauge][i]()}</g></g></g>${words(i)}`).join("")}

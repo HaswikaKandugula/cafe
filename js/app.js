@@ -12,7 +12,7 @@
     root.CafeProfile.header();
     document.querySelectorAll("[data-nav]").forEach((a) => a.dataset.nav === (first || "home") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
     const title = main.querySelector("h1")?.textContent;
-    document.title = name === "home" || !title ? "Cafe finder" : `${title} | Cafe finder`;
+    document.title = name === "home" || !title ? "CafeSeek" : `${title} | CafeSeek`;
     if (moved) { window.scrollTo({ top: 0, behavior: "instant" }); main.focus({ preventScroll: true }); }
   }
   window.addEventListener("hashchange", () => show(true));

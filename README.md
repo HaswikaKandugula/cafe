@@ -1,4 +1,4 @@
-# Cafe finder
+# CafeSeek
 
 A website that finds a cafe to fit your plan, your budget and your friends.
 

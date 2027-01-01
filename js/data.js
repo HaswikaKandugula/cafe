@@ -2,7 +2,7 @@
    Replace this file with real cafes for your launch area. */
 (function (root) {
   const SETTINGS = {
-    siteName: "Cafe finder",
+    siteName: "CafeSeek",
     currency: "₹",
     budget: { min: 50, max: 800, step: 10, start: 350 },
   };
