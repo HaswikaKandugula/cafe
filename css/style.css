@@ -26,7 +26,7 @@ a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px;
 .note, .unknown { color: var(--muted); font-size: .92rem; } .lead { font-size: 1.25rem; line-height: 1.4; }
 
 .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: .25rem 1.25rem; min-height: var(--bar); padding: .5rem var(--gutter); flex-wrap: wrap; background: var(--crimson); color: var(--ivory); --accent: var(--ivory); border-bottom: 2px solid var(--rose); }
-.top a { text-decoration: none; white-space: nowrap; } .brand { font: 400 1.7rem/1 var(--serif); margin-right: .75rem; }
+.top a { text-decoration: none; white-space: nowrap; } .brand { display: flex; align-items: center; gap: .45rem; font: 400 1.7rem/1 var(--serif); margin-right: .75rem; } .brand img { height: 2.3rem; width: auto; }
 .top nav { display: flex; gap: .25rem; flex: 1; } .top a:not(.brand) { padding: .35rem .8rem; border-radius: 99px; } .top a:not(.brand):hover { background: var(--burgundy); } .top a[aria-current]:not(.brand) { background: var(--cream); color: var(--burgundy); }
 .top #account { display: flex; align-items: center; gap: .5rem; border: 1px solid var(--ivory); } .face { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; margin-left: -.35rem; border-radius: 50%; background: var(--peach); color: var(--burgundy); font-weight: 700; font-size: .85rem; } .who { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; }
 [data-page=favourites], [data-page=login], [data-page=signup] { background: var(--crimson); } [data-page=find] { background: var(--rose); }
@@ -150,7 +150,7 @@ ul.menu li { display: flex; justify-content: space-between; gap: 1rem; border-bo
   .searchbar { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr); } .search-field { grid-column: 1 / -1; } .searchbar select { padding-inline: .3rem; font-size: .9rem; }
   .finder { grid-template-columns: minmax(0, 1fr); height: auto; } .finder #map { order: -1; height: 42vh; } .panel { border: 0; } #results { overflow: visible; } [data-page=find] footer { display: grid; }
 }
-@media (max-width: 560px) { .top .for-cafes, .who { display: none; } .top a:not(.brand) { padding-inline: .4rem; } .brand { font-size: 1.5rem; } .top #account:has(.face) { padding: .3rem; } .face { margin: 0; } .searchbar { grid-template-columns: 1fr 1fr; } .searchbar select:last-child { grid-column: 1 / -1; } .favs li { grid-template-columns: 5.5rem minmax(0, 1fr); } .score { grid-template-columns: auto 1fr; } .spread { grid-column: 1 / -1; } .finds li { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .8rem; } .finds .thumb { height: 4.5rem; } .menu td:nth-child(2), .menu th:nth-child(2):not([scope]) { display: none; } .bars li { grid-template-columns: 6.5rem 1fr 2.6rem; }  }
+@media (max-width: 560px) { .top .for-cafes, .who { display: none; } .top a:not(.brand) { padding-inline: .4rem; } .brand { font-size: 1.5rem; gap: .3rem; } .brand img { height: 1.8rem; } .top #account:has(.face) { padding: .3rem; } .face { margin: 0; } .searchbar { grid-template-columns: 1fr 1fr; } .searchbar select:last-child { grid-column: 1 / -1; } .favs li { grid-template-columns: 5.5rem minmax(0, 1fr); } .score { grid-template-columns: auto 1fr; } .spread { grid-column: 1 / -1; } .finds li { grid-template-columns: 4.5rem minmax(0, 1fr); gap: .8rem; } .finds .thumb { height: 4.5rem; } .menu td:nth-child(2), .menu th:nth-child(2):not([scope]) { display: none; } .bars li { grid-template-columns: 6.5rem 1fr 2.6rem; }  }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
 @media (max-aspect-ratio: 19/20) {
   .pour-start { left: var(--gutter); right: var(--gutter); width: auto; bottom: 5.4rem; } .pour-steps, .pour-steps button { font-size: .8rem; } .pour-steps { height: 4.4rem; } .pour-steps button { display: flex; flex-direction: column; } .pour-steps b { font-size: .86rem; line-height: 1.15; white-space: normal; } .pour-steps button { padding-inline: clamp(.25rem, 1.7vw, .5rem); }
@@ -159,3 +159,5 @@ ul.menu li { display: flex; justify-content: space-between; gap: 1rem; border-bo
 @media (max-aspect-ratio: 19/20) and (max-height: 720px) { .served li:nth-child(3) { display: none; } }
 @media (min-aspect-ratio: 19/20) and (max-height: 640px) { .served { inset-block-start: 38%; } .served .thumb { height: 5rem; } .pour-start { font-size: 1rem; } }
 @media (max-aspect-ratio: 19/20) and (max-height: 600px) { .served li:nth-child(2) { display: none; } }
+
+@media (max-width: 350px) { .brand img { display: none; } }
